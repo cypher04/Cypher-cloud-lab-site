@@ -59,3 +59,17 @@ test('rejects a non-object document', () => {
 test('throws on a schema keyword it does not implement', () => {
   assert.throws(() => validate({ type: 'object', oneOf: [] }, {}), /Unsupported schema keyword "oneOf"/);
 });
+
+test('string lengths count code points, not UTF-16 units', () => {
+  const name = (n: number) => ({ ...validFile(), name: '\u{1F329}'.repeat(n) });
+  assert.match(validate(schema, name(2)).join(), /\/name: must be at least 3 characters/);
+  assert.deepEqual(validate(schema, name(50)), []);
+});
+
+test('inherited property names are still rejected as unknown', () => {
+  const doc = JSON.parse(`{"toString":"x","constructor":1,"__proto__":{}, "decisions":[{"title":"t","why":"w","valueOf":1}]}`);
+  const errors = validate(schema, { ...validFile(), ...doc }).join('\n');
+  assert.match(errors, /unknown property "toString"/);
+  assert.match(errors, /unknown property "constructor"/);
+  assert.match(errors, /\/decisions\/0: unknown property "valueOf"/);
+});

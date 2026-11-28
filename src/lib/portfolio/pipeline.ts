@@ -8,6 +8,8 @@ import { validate, type Schema } from './validate.ts';
 
 export const PORTFOLIO_TOPIC = 'portfolio';
 export const SOURCE_REF = 'main';
+/** The slug becomes a directory name; keep it well inside filesystem limits. */
+export const MAX_SLUG_LENGTH = 100;
 
 export interface Diagram {
   slug: string;
@@ -70,6 +72,9 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
     const file = parsed as PortfolioFile;
     if (errors.length === 0 && !safeRepoPath(file.diagram)) {
       errors.push(`/diagram: must be a relative path inside the repo`);
+    }
+    if (errors.length === 0 && file.slug.length > MAX_SLUG_LENGTH) {
+      errors.push(`/slug: must be at most ${MAX_SLUG_LENGTH} characters`);
     }
     if (errors.length > 0) {
       skip('schema-invalid', errors);

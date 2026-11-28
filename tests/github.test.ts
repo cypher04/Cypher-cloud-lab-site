@@ -73,3 +73,27 @@ test('rate limited: serves cache if present, otherwise throws RateLimitError', (
     assert.equal(new TextDecoder().decode((await gh.getFile('cypher04/x', 'a.svg', 'main'))!), 'cached');
     await assert.rejects(gh.getFile('cypher04/x', 'b.svg', 'main'), RateLimitError);
   }));
+
+test('a 404 evicts the cached copy so a later rate limit cannot resurrect it', () =>
+  withCache(async (cacheDir) => {
+    const limited = { status: 403, body: '{}', headers: { 'x-ratelimit-remaining': '0' } };
+    const { impl } = fakeFetch([{ status: 200, body: 'old', headers: { etag: '"e"' } }, { status: 404, body: '{}' }, limited]);
+    const gh = new GitHubSource({ cacheDir, fetchImpl: impl });
+    await gh.getFile('cypher04/x', 'portfolio.json', 'main');
+    assert.equal(await gh.getFile('cypher04/x', 'portfolio.json', 'main'), null);
+    await assert.rejects(gh.getFile('cypher04/x', 'portfolio.json', 'main'), RateLimitError);
+  }));
+
+test('429 and secondary limits (403 + Retry-After) fall back to the cache', () =>
+  withCache(async (cacheDir) => {
+    const { impl } = fakeFetch([
+      { status: 200, body: 'cached', headers: { etag: '"e"' } },
+      { status: 429, body: '{}' },
+      { status: 403, body: '{}', headers: { 'retry-after': '60', 'x-ratelimit-remaining': '4000' } },
+    ]);
+    const gh = new GitHubSource({ cacheDir, fetchImpl: impl });
+    await gh.getFile('cypher04/x', 'a.svg', 'main');
+    for (let i = 0; i < 2; i++) {
+      assert.equal(new TextDecoder().decode((await gh.getFile('cypher04/x', 'a.svg', 'main'))!), 'cached');
+    }
+  }));

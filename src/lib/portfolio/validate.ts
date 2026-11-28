@@ -47,10 +47,12 @@ function check(schema: Schema, value: unknown, path: string, errors: string[]): 
   }
 
   if (typeof value === 'string') {
-    if (typeof schema.minLength === 'number' && value.length < schema.minLength) {
+    // JSON Schema counts code points, not UTF-16 units.
+    const length = [...value].length;
+    if (typeof schema.minLength === 'number' && length < schema.minLength) {
       errors.push(`${at}: must be at least ${schema.minLength} characters`);
     }
-    if (typeof schema.maxLength === 'number' && value.length > schema.maxLength) {
+    if (typeof schema.maxLength === 'number' && length > schema.maxLength) {
       errors.push(`${at}: must be at most ${schema.maxLength} characters`);
     }
     if (typeof schema.pattern === 'string' && !new RegExp(schema.pattern, 'u').test(value)) {
@@ -86,11 +88,11 @@ function check(schema: Schema, value: unknown, path: string, errors: string[]): 
     const props = (schema.properties ?? {}) as Record<string, Schema>;
     if (Array.isArray(schema.required)) {
       for (const name of schema.required as string[]) {
-        if (!(name in obj)) errors.push(`${at}: missing required property "${name}"`);
+        if (!Object.hasOwn(obj, name)) errors.push(`${at}: missing required property "${name}"`);
       }
     }
     for (const [name, child] of Object.entries(obj)) {
-      if (props[name]) check(props[name], child, `${path}/${name}`, errors);
+      if (Object.hasOwn(props, name)) check(props[name], child, `${path}/${name}`, errors);
       else if (schema.additionalProperties === false) errors.push(`${at}: unknown property "${name}"`);
     }
   }

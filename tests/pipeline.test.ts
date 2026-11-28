@@ -98,3 +98,12 @@ test('a fetch error on one repo does not stop the others', async () => {
   assert.equal(data.projects.length, 1);
   assert.deepEqual(data.skipped, [{ repo: 'cypher04/a-flaky', reason: 'fetch-failed', details: ['socket hang up'] }]);
 });
+
+test('a slug too long for a directory name is skipped, not fatal', async () => {
+  const source = fakeSource([repo('long')], {
+    'cypher04/long:portfolio.json': json({ ...validFile(), slug: 'a'.repeat(256) }),
+  });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.skipped[0].reason, 'schema-invalid');
+  assert.match(data.skipped[0].details.join(), /\/slug: must be at most 100 characters/);
+});

@@ -3,7 +3,7 @@
 // cost almost nothing. When the limit is hit we serve the cached copy.
 
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export interface RepoInfo {
@@ -85,8 +85,15 @@ export class GitHubSource implements PortfolioSource {
     const res = await this.#fetch(url, { headers });
 
     if (res.status === 304 && cached) return Buffer.from(cached.body, 'base64');
-    if (res.status === 404) return null;
-    if ((res.status === 403 || res.status === 429) && res.headers.get('x-ratelimit-remaining') === '0') {
+    if (res.status === 404) {
+      // Gone for real: drop the cached copy so a later rate-limit fallback can't resurrect it.
+      await rm(file, { force: true });
+      return null;
+    }
+    const rateLimited =
+      res.status === 429 ||
+      (res.status === 403 && (res.headers.get('x-ratelimit-remaining') === '0' || res.headers.has('retry-after')));
+    if (rateLimited) {
       if (cached) return Buffer.from(cached.body, 'base64');
       throw new RateLimitError(`GitHub rate limit reached (resets ${res.headers.get('x-ratelimit-reset') ?? 'unknown'})`);
     }
