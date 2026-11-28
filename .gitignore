@@ -10,3 +10,6 @@ dist/
 .cache/
 src/data/portfolio.generated.json
 public/portfolio/
+
+# Lighthouse CI reports
+.lighthouseci/
