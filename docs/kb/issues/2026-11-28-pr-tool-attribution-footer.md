@@ -1,0 +1,21 @@
+# PR tool added an attribution footer to PR bodies
+
+- **Date:** 2026-11-28
+- **Task / PR:** CCL-TASK-21 · PRs #3, #4 and #5 (incident); guard added in this task's PR
+- **Tags:** `git`, `ci`
+
+## Problem
+PRs #3, #4 and #5 each ended with a `---` rule and a footer line crediting Claude Code, linking to claude.ai. Nobody wrote it: the body passed to the PR tool had no footer. It breaks the repo rule that Sam is the only contributor and no tool attribution appears anywhere.
+
+## Root cause
+The PR-creation tool silently appends that footer to every new PR body. Editing a PR body afterwards does not re-add it. Nothing in the repo checked PR text, so it went unnoticed until review.
+
+## Fix
+Rewrote each PR body without the footer straight after the PR was opened, then checked the stored body with `gh api repos/cypher04/Cypher-cloud-lab-site/pulls/<n> --jq .body`. That became a standing step (Decision log CCL-DEC-21).
+
+## Prevention
+- `.github/workflows/no-attribution.yml` runs on every PR open, edit, reopen and push. It strips attribution lines from the body, then the **`no-attribution`** check fails if the title, body or any commit message still has one, or any non-merge commit isn't authored and committed by Sam.
+- The patterns live in `scripts/attribution.ts`, with tests in `tests/attribution.test.ts`. Add a new pattern there, with a test, if a new form ever shows up. The word "claude" on its own is deliberately not banned.
+- The workflow runs the rules from the base branch, so a PR can't loosen its own check.
+- `no-attribution` must be a required status check on `main` (Abiodun sets this in branch protection).
+- Keep the manual habit too: `git log --format='%an <%ae> | %cn <%ce>%n%b' origin/main..HEAD` before every push.
