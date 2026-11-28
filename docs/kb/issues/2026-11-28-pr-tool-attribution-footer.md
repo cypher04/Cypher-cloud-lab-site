@@ -16,6 +16,6 @@ Rewrote each PR body without the footer straight after the PR was opened, then c
 ## Prevention
 - `.github/workflows/no-attribution.yml` runs on every PR open, edit, reopen and push. It strips attribution lines from the body, then the **`no-attribution`** check fails if the title, body or any commit message still has one, or any non-merge commit isn't authored and committed by Sam.
 - The patterns live in `scripts/attribution.ts`, with tests in `tests/attribution.test.ts`. Add a new pattern there, with a test, if a new form ever shows up. The word "claude" on its own is deliberately not banned.
-- The workflow runs the rules from the base branch, so a PR can't loosen its own check.
+- The workflow uses `pull_request_target`, so both the workflow and the rules come from `main` and a PR can't loosen its own check (Copilot finding on PR #6). It never checks out PR code. A PR that changes the trigger itself gets no run, so merge it before making the check required.
 - `no-attribution` must be a required status check on `main` (Abiodun sets this in branch protection).
 - Keep the manual habit too: `git log --format='%an <%ae> | %cn <%ce>%n%b' origin/main..HEAD` before every push.
