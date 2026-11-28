@@ -38,30 +38,37 @@ const isBlank = (line: string) => line.trim() === '';
 const isRule = (line: string) => /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line);
 
 /**
- * Removes attribution lines from a PR body. Also drops a horizontal rule (`---`)
- * left dangling at the start or end once a footer or header below/above it is
- * gone. Returns the body unchanged (same string) when nothing matched.
+ * Removes attribution lines from a PR body, plus a horizontal rule (`---`) that
+ * only served to separate one: a rule whose nearest non-blank neighbour (above or
+ * below) is a removed line. A `---` directly under text is a heading underline and
+ * is always kept. Returns the body unchanged (same string) when nothing matched.
  */
 export function stripAttribution(body: string | null | undefined): string {
   if (!body) return body ?? '';
   const lines = body.split(/\r?\n/);
-  const kept = lines.filter((line) => !RULES.some((r) => r.pattern.test(line)));
-  if (kept.length === lines.length) return body;
+  const removed = lines.map((line) => RULES.some((r) => r.pattern.test(line)));
+  if (!removed.includes(true)) return body;
 
-  const trimEdges = (arr: string[]) => {
-    let start = 0;
-    let end = arr.length;
-    for (;;) {
-      while (start < end && isBlank(arr[start])) start++;
-      while (end > start && isBlank(arr[end - 1])) end--;
-      if (start < end && isRule(arr[end - 1])) { end--; continue; }
-      if (start < end && isRule(arr[start])) { start++; continue; }
-      return arr.slice(start, end);
+  const neighbour = (i: number, step: 1 | -1) => {
+    for (let j = i + step; j >= 0 && j < lines.length; j += step) {
+      if (!isBlank(lines[j])) return j;
     }
+    return -1;
   };
+  lines.forEach((line, i) => {
+    if (removed[i] || !isRule(line)) return;
+    if (i > 0 && !isBlank(lines[i - 1])) return; // setext heading underline
+    const above = neighbour(i, -1);
+    const below = neighbour(i, 1);
+    if ((above >= 0 && removed[above]) || (below >= 0 && removed[below])) removed[i] = true;
+  });
 
-  const out = trimEdges(kept);
-  return out.length ? out.join('\n') + '\n' : '';
+  const kept = lines.filter((_, i) => !removed[i]);
+  let start = 0;
+  let end = kept.length;
+  while (start < end && isBlank(kept[start])) start++;
+  while (end > start && isBlank(kept[end - 1])) end--;
+  return start < end ? kept.slice(start, end).join('\n') + '\n' : '';
 }
 
 export type Commit = {

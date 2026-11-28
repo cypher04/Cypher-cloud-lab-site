@@ -67,6 +67,16 @@ test('strip keeps rules in the middle of the body', () => {
   assert.equal(stripAttribution(body), 'One\n\n---\n\nTwo\n');
 });
 
+test('strip keeps unrelated rules and heading underlines at the edges', () => {
+  assert.equal(stripAttribution('Generated with Claude Code\n\nSummary\n---'), 'Summary\n---\n');
+  assert.equal(stripAttribution('---\n\nIntro\n\nClaude-Session: x'), '---\n\nIntro\n');
+  assert.equal(stripAttribution('Intro\n\n---\n\nNotes\n---\n\nClaude-Session: x'), 'Intro\n\n---\n\nNotes\n---\n');
+});
+
+test('strip removes a rule left between two removed lines', () => {
+  assert.equal(stripAttribution('Body\n\nRequested by X\n\n---\n\nClaude-Session: x'), 'Body\n');
+});
+
 test('strip returns the same string when nothing matches', () => {
   const body = 'Clean body\r\n\r\n---\r\n';
   assert.equal(stripAttribution(body), body);

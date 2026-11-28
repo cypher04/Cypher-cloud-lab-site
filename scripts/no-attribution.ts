@@ -61,12 +61,17 @@ async function listCommits(): Promise<Commit[]> {
 }
 
 async function check(): Promise<void> {
-  const { title, body } = await gh(`/pulls/${pr}`); // re-fetched after strip
+  const { title, body, commits: total } = await gh(`/pulls/${pr}`); // re-fetched after strip
+  const commits = await listCommits();
   const problems = [
     ...findAttribution(title).map((f) => `PR title: ${f.rule} ("${f.text}")`),
     ...findAttribution(body).map((f) => `PR body line ${f.line}: ${f.rule} ("${f.text}")`),
-    ...checkCommits(await listCommits()),
+    ...checkCommits(commits),
   ];
+  // The API lists at most 250 commits; never pass a PR whose commits weren't all checked.
+  if (commits.length < total) {
+    problems.push(`only ${commits.length} of ${total} commits could be checked; split the PR`);
+  }
   if (problems.length === 0) {
     console.log('No attribution found; every commit is by Sam.');
     return;
