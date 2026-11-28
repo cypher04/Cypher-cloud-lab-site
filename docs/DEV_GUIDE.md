@@ -108,3 +108,7 @@ Use the PR template. Every PR includes the Task ID, a link to the approved mocku
 ## 11. Keeping this guide alive
 
 When a retro or review teaches the team something, add it here in a small PR. This guide changes only through PRs that Abiodun merges.
+
+## 12. Knowledge base
+
+Past website issues and gotchas live in [`docs/kb/`](kb/README.md). **Read it before you start a task, and write an entry the same day you fix something.** Issues go in `docs/kb/issues/`, how-tos and gotchas in `docs/kb/notes/`, each from its template.
