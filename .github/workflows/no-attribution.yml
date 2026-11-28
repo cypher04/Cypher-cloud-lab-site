@@ -1,0 +1,48 @@
+name: No attribution
+
+# Sam is the only contributor to this repo (CCL-TASK-21). This workflow strips
+# tool attribution lines from the PR body, then fails the `no-attribution` check
+# if the title, body or any commit still carries one, or a commit isn't Sam's.
+# Make `no-attribution` a required status check on main.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: no-attribution-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  no-attribution:
+    name: no-attribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      # Run the rules from the base branch, so a PR can't weaken its own check.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      # Bootstrap only: until this check is on main, use the PR's own copy.
+      - name: Use the PR's copy if the base has no check yet
+        if: hashFiles('scripts/no-attribution.ts') == ''
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$HEAD_SHA"
+          git checkout --quiet FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Strip attribution from the PR body
+        run: node scripts/no-attribution.ts strip
+      - name: Check title, body and commits
+        run: node scripts/no-attribution.ts check
