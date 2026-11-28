@@ -34,6 +34,8 @@ jobs:
         with:
           name: lighthouse-reports
           path: .lighthouseci
-          if-no-files-found: ignore
+          # .lighthouseci is a dot-folder; upload-artifact skips hidden files by default.
+          include-hidden-files: true
+          if-no-files-found: warn
           retention-days: 14
       # Next: axe-core accessibility tests, link checking and secret scanning.
