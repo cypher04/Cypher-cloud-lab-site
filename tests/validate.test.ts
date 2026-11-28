@@ -1,0 +1,61 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { validate } from '../src/lib/portfolio/validate.ts';
+import { schema, validFile } from './helpers.ts';
+
+test('the example portfolio.json is valid', () => {
+  assert.deepEqual(validate(schema, validFile()), []);
+});
+
+test('review is optional', () => {
+  const f = validFile();
+  delete f.review;
+  assert.deepEqual(validate(schema, f), []);
+});
+
+test('reports a missing required property', () => {
+  const f = validFile();
+  delete f.summary;
+  assert.deepEqual(validate(schema, f), ['/: missing required property "summary"']);
+});
+
+test('rejects unknown properties', () => {
+  assert.match(validate(schema, { ...validFile(), team: 'x' }).join(), /unknown property "team"/);
+});
+
+test('rejects wrong types, bad enums, patterns and dates', () => {
+  const errors = validate(schema, {
+    ...validFile(),
+    slug: 'Not A Slug',
+    cost_monthly_gbp: '12',
+    status: 'Done',
+    diagram: 'docs/architecture.gif',
+    review: { verdict: 'Approved', date: '2026-02-30' },
+  });
+  assert.equal(errors.length, 5, errors.join('\n'));
+  assert.match(errors.join('\n'), /\/slug: must match/);
+  assert.match(errors.join('\n'), /\/cost_monthly_gbp: expected number, got string/);
+  assert.match(errors.join('\n'), /\/status: must be one of/);
+  assert.match(errors.join('\n'), /\/diagram: must match/);
+  assert.match(errors.join('\n'), /\/review\/date: must be a date/);
+});
+
+test('checks array bounds, uniqueness and nested items', () => {
+  const errors = validate(schema, {
+    ...validFile(),
+    stack: ['Terraform', 'Terraform'],
+    highlights: ['only one'],
+    decisions: [{ title: 'No why' }],
+  });
+  assert.match(errors.join('\n'), /\/stack: items must be unique/);
+  assert.match(errors.join('\n'), /\/highlights: must have at least 2 items/);
+  assert.match(errors.join('\n'), /\/decisions\/0: missing required property "why"/);
+});
+
+test('rejects a non-object document', () => {
+  assert.deepEqual(validate(schema, []), ['/: expected object, got array']);
+});
+
+test('throws on a schema keyword it does not implement', () => {
+  assert.throws(() => validate({ type: 'object', oneOf: [] }, {}), /Unsupported schema keyword "oneOf"/);
+});
