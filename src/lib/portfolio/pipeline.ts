@@ -1,0 +1,116 @@
+// Build-time pull: list the owner's repos tagged `portfolio`, fetch each
+// portfolio.json and diagram from main, validate, and return typed data.
+// One bad repo is skipped and reported; it never fails the whole build.
+
+import type { PortfolioSource } from './github.ts';
+import type { PortfolioData, PortfolioFile, PortfolioProject, SkippedProject } from './types.ts';
+import { validate, type Schema } from './validate.ts';
+
+export const PORTFOLIO_TOPIC = 'portfolio';
+export const SOURCE_REF = 'main';
+/** The slug becomes a directory name; keep it well inside filesystem limits. */
+export const MAX_SLUG_LENGTH = 100;
+
+export interface Diagram {
+  slug: string;
+  /** Site-relative output path, e.g. portfolio/<slug>/architecture.svg */
+  file: string;
+  bytes: Uint8Array;
+}
+
+export interface PullResult {
+  data: PortfolioData;
+  diagrams: Diagram[];
+}
+
+interface PullOptions {
+  owner: string;
+  source: PortfolioSource;
+  schema: Schema;
+  now?: Date;
+}
+
+function safeRepoPath(p: string): boolean {
+  return !p.startsWith('/') && !p.includes('\\') && p.split('/').every((s) => s !== '' && s !== '.' && s !== '..');
+}
+
+export async function pullPortfolio({ owner, source, schema, now = new Date() }: PullOptions): Promise<PullResult> {
+  const repos = (await source.listRepos(owner))
+    .filter((r) => r.topics.includes(PORTFOLIO_TOPIC) && !r.archived)
+    .sort((a, b) => a.fullName.localeCompare(b.fullName));
+
+  const projects: PortfolioProject[] = [];
+  const skipped: SkippedProject[] = [];
+  const diagrams: Diagram[] = [];
+  const slugs = new Set<string>();
+
+  for (const repo of repos) {
+    const skip = (reason: SkippedProject['reason'], details: string[]) =>
+      skipped.push({ repo: repo.fullName, reason, details });
+
+    let raw: Uint8Array | null;
+    try {
+      raw = await source.getFile(repo.fullName, 'portfolio.json', SOURCE_REF);
+    } catch (err) {
+      skip('fetch-failed', [String((err as Error).message ?? err)]);
+      continue;
+    }
+    if (!raw) {
+      skip('missing-portfolio-json', [`No portfolio.json on ${SOURCE_REF}`]);
+      continue;
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(new TextDecoder().decode(raw));
+    } catch (err) {
+      skip('invalid-json', [(err as Error).message]);
+      continue;
+    }
+
+    const errors = validate(schema, parsed);
+    const file = parsed as PortfolioFile;
+    if (errors.length === 0 && !safeRepoPath(file.diagram)) {
+      errors.push(`/diagram: must be a relative path inside the repo`);
+    }
+    if (errors.length === 0 && file.slug.length > MAX_SLUG_LENGTH) {
+      errors.push(`/slug: must be at most ${MAX_SLUG_LENGTH} characters`);
+    }
+    if (errors.length > 0) {
+      skip('schema-invalid', errors);
+      continue;
+    }
+
+    if (slugs.has(file.slug)) {
+      skip('duplicate-slug', [`Slug "${file.slug}" is already used by another repo`]);
+      continue;
+    }
+
+    let diagram: Uint8Array | null;
+    try {
+      diagram = await source.getFile(repo.fullName, file.diagram, SOURCE_REF);
+    } catch (err) {
+      skip('fetch-failed', [String((err as Error).message ?? err)]);
+      continue;
+    }
+    if (!diagram) {
+      skip('missing-diagram', [`Diagram "${file.diagram}" not found on ${SOURCE_REF}`]);
+      continue;
+    }
+
+    const ext = file.diagram.slice(file.diagram.lastIndexOf('.') + 1).toLowerCase();
+    const diagramFile = `portfolio/${file.slug}/architecture.${ext}`;
+    slugs.add(file.slug);
+    diagrams.push({ slug: file.slug, file: diagramFile, bytes: diagram });
+    projects.push({
+      ...file,
+      repo: { fullName: repo.fullName, url: repo.url, pushedAt: repo.pushedAt },
+      diagramFile,
+    });
+  }
+
+  return {
+    data: { generatedAt: now.toISOString(), schemaVersion: 1, projects, skipped },
+    diagrams,
+  };
+}

@@ -3,11 +3,17 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "predev": "npm run portfolio:pull",
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "prebuild": "npm run portfolio:pull",
+    "preview": "astro preview",
+    "portfolio:pull": "node scripts/pull-portfolio.ts",
+    "test": "node --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "astro": "^7.4.13"

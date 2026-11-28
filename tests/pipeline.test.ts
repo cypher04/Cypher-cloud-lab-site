@@ -1,0 +1,109 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { pullPortfolio } from '../src/lib/portfolio/pipeline.ts';
+import { fakeSource, repo, schema, SVG, validFile } from './helpers.ts';
+
+const now = new Date('2026-11-28T12:00:00Z');
+const json = (v: unknown) => JSON.stringify(v);
+
+test('valid repo becomes a typed project with its diagram', async () => {
+  const source = fakeSource([repo('cloud_data_plat')], {
+    'cypher04/cloud_data_plat:portfolio.json': json(validFile()),
+    'cypher04/cloud_data_plat:docs/architecture.svg': SVG,
+  });
+  const { data, diagrams } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+
+  assert.equal(data.generatedAt, '2026-11-28T12:00:00.000Z');
+  assert.equal(data.skipped.length, 0);
+  assert.equal(data.projects.length, 1);
+  const [p] = data.projects;
+  assert.equal(p.slug, 'cloud-data-platform');
+  assert.equal(p.repo.fullName, 'cypher04/cloud_data_plat');
+  assert.equal(p.diagramFile, 'portfolio/cloud-data-platform/architecture.svg');
+  assert.deepEqual(diagrams, [{ slug: 'cloud-data-platform', file: p.diagramFile, bytes: SVG }]);
+  assert.ok(source.calls.every((c) => c.endsWith('@main')), 'reads from main only');
+});
+
+test('ignores repos without the portfolio topic and archived repos', async () => {
+  const source = fakeSource(
+    [repo('untagged', ['terraform']), repo('old', ['portfolio'], { archived: true })],
+    {},
+  );
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.deepEqual(data, { generatedAt: now.toISOString(), schemaVersion: 1, projects: [], skipped: [] });
+  assert.deepEqual(source.calls, []);
+});
+
+test('missing portfolio.json skips that project only', async () => {
+  const source = fakeSource([repo('a-good'), repo('b-missing')], {
+    'cypher04/a-good:portfolio.json': json(validFile()),
+    'cypher04/a-good:docs/architecture.svg': SVG,
+  });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.projects.length, 1);
+  assert.deepEqual(data.skipped, [
+    { repo: 'cypher04/b-missing', reason: 'missing-portfolio-json', details: ['No portfolio.json on main'] },
+  ]);
+});
+
+test('malformed JSON is skipped', async () => {
+  const source = fakeSource([repo('broken')], { 'cypher04/broken:portfolio.json': '{ "name": ' });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.projects.length, 0);
+  assert.equal(data.skipped[0].reason, 'invalid-json');
+});
+
+test('schema-invalid file is skipped with the validation errors', async () => {
+  const bad = { ...validFile(), status: 'Done' };
+  const source = fakeSource([repo('bad')], { 'cypher04/bad:portfolio.json': json(bad) });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.skipped[0].reason, 'schema-invalid');
+  assert.match(data.skipped[0].details.join(), /\/status: must be one of/);
+});
+
+test('a diagram path that leaves the repo is rejected', async () => {
+  const source = fakeSource([repo('sneaky')], {
+    'cypher04/sneaky:portfolio.json': json({ ...validFile(), diagram: '../../etc/x.svg' }),
+  });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.skipped[0].reason, 'schema-invalid');
+  assert.match(data.skipped[0].details.join(), /relative path inside the repo/);
+});
+
+test('missing diagram is skipped', async () => {
+  const source = fakeSource([repo('nodiagram')], { 'cypher04/nodiagram:portfolio.json': json(validFile()) });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.skipped[0].reason, 'missing-diagram');
+});
+
+test('duplicate slug keeps the first repo and skips the second', async () => {
+  const files = {
+    'cypher04/a:portfolio.json': json(validFile()),
+    'cypher04/a:docs/architecture.svg': SVG,
+    'cypher04/b:portfolio.json': json(validFile()),
+    'cypher04/b:docs/architecture.svg': SVG,
+  };
+  const { data } = await pullPortfolio({ owner: 'cypher04', source: fakeSource([repo('b'), repo('a')], files), schema, now });
+  assert.deepEqual(data.projects.map((p) => p.repo.fullName), ['cypher04/a']);
+  assert.equal(data.skipped[0].reason, 'duplicate-slug');
+});
+
+test('a fetch error on one repo does not stop the others', async () => {
+  const source = fakeSource([repo('a-flaky'), repo('b-good')], {
+    'cypher04/a-flaky:portfolio.json': new Error('socket hang up'),
+    'cypher04/b-good:portfolio.json': json(validFile()),
+    'cypher04/b-good:docs/architecture.svg': SVG,
+  });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.projects.length, 1);
+  assert.deepEqual(data.skipped, [{ repo: 'cypher04/a-flaky', reason: 'fetch-failed', details: ['socket hang up'] }]);
+});
+
+test('a slug too long for a directory name is skipped, not fatal', async () => {
+  const source = fakeSource([repo('long')], {
+    'cypher04/long:portfolio.json': json({ ...validFile(), slug: 'a'.repeat(256) }),
+  });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.skipped[0].reason, 'schema-invalid');
+  assert.match(data.skipped[0].details.join(), /\/slug: must be at most 100 characters/);
+});

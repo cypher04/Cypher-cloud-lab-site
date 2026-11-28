@@ -30,7 +30,27 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm test
+      # ETag cache for GitHub API responses (unchanged files cost no rate limit),
+      # plus the last generated data and diagrams so a GitHub outage keeps the
+      # previous portfolio instead of publishing an empty one.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/portfolio
+            src/data/portfolio.generated.json
+            public/portfolio
+          key: portfolio-api-${{ github.run_id }}
+          restore-keys: portfolio-api-
+      - name: Build (pulls portfolio.json from repos tagged portfolio)
+        run: npm run build
+        env:
+          # Fine-grained, read-only (public repos, metadata + contents).
+          PORTFOLIO_GITHUB_TOKEN: ${{ secrets.PORTFOLIO_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          # Optional: skipped projects are logged as Issues in the RAID log.
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_RAID_DATA_SOURCE_ID: ${{ vars.NOTION_RAID_DATA_SOURCE_ID }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

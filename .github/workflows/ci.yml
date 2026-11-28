@@ -17,6 +17,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm test
+      - name: Build (pulls portfolio.json from repos tagged portfolio)
+        run: npm run build
+        env:
+          PORTFOLIO_GITHUB_TOKEN: ${{ secrets.PORTFOLIO_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
       # Next (CCL-TASK-15): Lighthouse CI budgets, axe-core accessibility tests,
       # link checking and secret scanning.
