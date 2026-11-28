@@ -5,8 +5,11 @@ name: No attribution
 # if the title, body or any commit still carries one, or a commit isn't Sam's.
 # Make `no-attribution` a required status check on main.
 
+# pull_request_target runs this file as it is on main, so a PR can't edit the
+# workflow to skip the check. It never checks out or runs PR code: the rules
+# come from the base branch and PR text is read through the API.
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
@@ -26,19 +29,11 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
-      # Run the rules from the base branch, so a PR can't weaken its own check.
+      # Base branch only: never check out the PR head with this trigger.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-      # Bootstrap only: until this check is on main, use the PR's own copy.
-      - name: Use the PR's copy if the base has no check yet
-        if: hashFiles('scripts/no-attribution.ts') == ''
-        env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          git fetch --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$HEAD_SHA"
-          git checkout --quiet FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
