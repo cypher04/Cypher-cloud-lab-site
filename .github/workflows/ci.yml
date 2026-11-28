@@ -17,7 +17,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm test
+      - name: Build (pulls portfolio.json from repos tagged portfolio)
+        run: npm run build
+        env:
+          PORTFOLIO_GITHUB_TOKEN: ${{ secrets.PORTFOLIO_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
       # Mobile Lighthouse on the built site. Fails below Performance 95,
       # Accessibility 98, Best Practices 100, SEO 100, or over the LCP/CLS/TBT
       # and 100 KB script budgets (see lighthouserc.json).
