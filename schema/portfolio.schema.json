@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cypher04/Cypher-cloud-lab-site/schema/portfolio.schema.json",
+  "title": "portfolio.json (v1)",
+  "description": "Metadata each project repo tagged `portfolio` provides so the site can build its project card and case study.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "slug", "summary", "scenario", "stack", "services", "diagram", "highlights", "decisions", "scalability", "cost_monthly_gbp", "status"],
+  "properties": {
+    "name": { "type": "string", "minLength": 3, "maxLength": 80 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "summary": { "type": "string", "minLength": 20, "maxLength": 200, "description": "One sentence: what it does and why." },
+    "scenario": { "type": "string", "minLength": 20, "description": "The fictional client and their problem, labelled as a scenario on the site." },
+    "stack": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+    "services": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+    "diagram": { "type": "string", "pattern": "\\.(svg|png|webp)$", "description": "Repo-relative path to the architecture diagram." },
+    "highlights": { "type": "array", "items": { "type": "string", "maxLength": 120 }, "minItems": 2, "maxItems": 6 },
+    "decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "why"],
+        "properties": {
+          "title": { "type": "string" },
+          "why": { "type": "string" }
+        }
+      }
+    },
+    "scalability": { "type": "string", "minLength": 20, "description": "How it grows to 10x the expected load." },
+    "cost_monthly_gbp": { "type": "number", "minimum": 0, "description": "Infracost estimate for the brief's configuration." },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "date"],
+      "properties": {
+        "verdict": { "enum": ["Approved", "Changes requested"] },
+        "date": { "type": "string", "format": "date" }
+      }
+    },
+    "status": { "enum": ["Building", "In review", "Shipped"] }
+  }
+}

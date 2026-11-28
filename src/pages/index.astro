@@ -1,0 +1,215 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Placeholder home page (CCL-TASK-5). Projects will come from each repo's
+// portfolio.json once the pull pipeline lands; these two are hand-entered
+// from the Master CV until then.
+const projects = [
+  {
+    name: 'Cloud Data Platform',
+    summary:
+      'Streaming analytics on Azure in Terraform: Event Hubs into Data Lake Gen2, served through Synapse, with private endpoints on every data-plane endpoint.',
+    stack: ['Terraform', 'Event Hubs', 'Data Lake Gen2', 'Synapse', 'Private Endpoints'],
+    repo: 'https://github.com/cypher04/cloud_data_plat',
+  },
+  {
+    name: 'Blue-Green Deployment with App Service Slots',
+    summary:
+      'Zero-downtime releases with App Service staging slots behind Traffic Manager, instant rollback by slot swap, and a WAF_v2 Application Gateway in front.',
+    stack: ['Terraform', 'App Service Slots', 'Traffic Manager', 'Application Gateway WAF'],
+    repo: 'https://github.com/cypher04/azure_blue_green_deployment_with_slots',
+  },
+];
+---
+
+<Base
+  title="Abiodun Seyi — Azure Cloud Infrastructure Engineer"
+  description="Azure Cloud Infrastructure Engineer in London. Secure, resilient Azure environments built with Terraform: landing zones, private-endpoint data platforms and zero-downtime releases."
+>
+  <main id="main" class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Azure Cloud Infrastructure Engineer · London</p>
+      <h1 id="hero-title">Abiodun Seyi</h1>
+      <p class="lede">
+        I design and automate secure, resilient Azure environments with Terraform: landing zones,
+        private-endpoint data platforms and zero-downtime release pipelines.
+      </p>
+      <div class="actions">
+        <a class="button button-primary" href="https://github.com/cypher04">View my GitHub</a>
+        <a class="button" href="mailto:abiodunseyi.contact@gmail.com">Get in touch</a>
+      </div>
+      <p class="note">Full portfolio with interactive case studies launching December 2026.</p>
+    </section>
+
+    <section class="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Selected projects</h2>
+      <ul class="grid" role="list">
+        {
+          projects.map((p) => (
+            <li class="card">
+              <h3>{p.name}</h3>
+              <p>{p.summary}</p>
+              <ul class="tags" role="list" aria-label="Technologies">
+                {p.stack.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+              <a href={p.repo}>
+                View code<span class="visually-hidden"> for {p.name}</span> →
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>© {new Date().getFullYear()} Abiodun Seyi</p>
+  </footer>
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--space-24) var(--space-16);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .eyebrow {
+    color: var(--color-accent-strong);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(var(--text-3xl), 7vw, var(--text-4xl));
+    font-weight: 700;
+  }
+
+  .lede {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-6);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 600;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .button:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-1px);
+  }
+
+  .button-primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+
+  .button-primary:hover {
+    background: var(--color-accent-strong);
+    color: #0b0d12;
+  }
+
+  .note {
+    color: var(--color-text-subtle);
+    font-size: var(--text-sm);
+  }
+
+  .projects {
+    padding-block: var(--space-12) var(--space-24);
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .card {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    padding: var(--space-8);
+    background: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: border-color var(--duration-base) var(--ease-out);
+  }
+
+  .card:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .card h3 {
+    font-size: var(--text-lg);
+  }
+
+  .card p {
+    color: var(--color-text-muted);
+  }
+
+  .tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .tags li {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-accent-soft);
+    border-radius: 999px;
+    color: var(--color-text-muted);
+  }
+
+  .footer {
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-subtle);
+    font-size: var(--text-sm);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
