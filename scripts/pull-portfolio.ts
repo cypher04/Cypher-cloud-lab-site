@@ -27,7 +27,15 @@ async function main(): Promise<void> {
     // GitHub unreachable or rate limited with no cache: keep the last good data.
     warn(`Could not list repos (${(err as Error).message}); keeping the previous portfolio data.`);
     const previous = await readFile(DATA_FILE, 'utf8').catch(() => null);
-    if (!previous) {
+    let usable = false;
+    try {
+      usable = previous !== null && JSON.parse(previous).schemaVersion === 2;
+    } catch {
+      usable = false;
+    }
+    if (!usable) {
+      if (previous) warn('Previous portfolio data is not schema v2; publishing an empty portfolio instead.');
+      await rm(join(PUBLIC_DIR, 'portfolio'), { recursive: true, force: true });
       const empty: PortfolioData = { generatedAt: new Date().toISOString(), schemaVersion: 2, projects: [], skipped: [] };
       await mkdir(dirname(DATA_FILE), { recursive: true });
       await writeFile(DATA_FILE, `${JSON.stringify(empty, null, 2)}\n`);
