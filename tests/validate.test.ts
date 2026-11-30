@@ -79,3 +79,11 @@ test('inherited property names are still rejected as unknown', () => {
   assert.match(errors, /unknown property "constructor"/);
   assert.match(errors, /\/decisions\/0: unknown property "valueOf"/);
 });
+
+test('code link is optional and checked when present', () => {
+  assert.deepEqual(validate(schema, { ...validFile(), code: { host: 'gitlab', url: 'https://gitlab.com/someone/project', public: false } }), []);
+  const errors = validate(schema, { ...validFile(), code: { host: 'bitbucket', url: 'http://evil.example/x', public: 'yes' } }).join('\n');
+  assert.match(errors, /\/code\/host: must be one of/);
+  assert.match(errors, /\/code\/url: must match/);
+  assert.match(errors, /\/code\/public: expected boolean/);
+});

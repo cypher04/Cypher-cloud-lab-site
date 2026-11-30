@@ -8,6 +8,13 @@ export interface Decision {
   why: string;
 }
 
+export interface CodeLink {
+  host: 'github' | 'gitlab';
+  url: string;
+  /** false: the site shows no code button. */
+  public: boolean;
+}
+
 /** Exactly what a project repo's portfolio.json contains. */
 export interface PortfolioFile {
   name: string;
@@ -23,6 +30,8 @@ export interface PortfolioFile {
   decisions: Decision[];
   scalability: string;
   cost_monthly_gbp: number;
+  /** Where the code lives; absent means this GitHub repo. */
+  code?: CodeLink;
   status: ProjectStatus;
 }
 

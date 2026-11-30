@@ -10,6 +10,7 @@ A project with a valid `portfolio.json` can still be missing from the site. Sinc
 ## Do this
 - Use `problem` (2-3 sentences, no client or company name). `scenario` and `review` from v1 are now rejected as unknown properties.
 - Set `"status": "Shipped"` only when the project is finished, then the next build picks it up.
+- Optional `code`: `{ "host": "github" | "gitlab", "url": "https://...", "public": true }` says where the code lives for the case study's code button. Leave it out to use the GitHub repo the file came from; `"public": false` hides the button.
 - A copyable template lives in the project files under `site-portfolio/`.
 
 ## Why

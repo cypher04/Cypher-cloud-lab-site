@@ -30,6 +30,17 @@
     },
     "scalability": { "type": "string", "minLength": 20, "description": "How it grows to 10x the expected load." },
     "cost_monthly_gbp": { "type": "number", "minimum": 0, "description": "Infracost estimate for the brief's configuration." },
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "url", "public"],
+      "description": "Where the code lives, for the case study's code button. Omit to use this GitHub repo. public false hides the button.",
+      "properties": {
+        "host": { "enum": ["github", "gitlab"] },
+        "url": { "type": "string", "pattern": "^https://(github\\.com|gitlab\\.com)/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$" },
+        "public": { "type": "boolean" }
+      }
+    },
     "status": { "enum": ["Building", "In review", "Shipped"], "description": "Only Shipped projects appear on the site; the rest are skipped quietly." }
   }
 }
