@@ -18,4 +18,4 @@ Rewrote each PR body without the footer straight after the PR was opened, then c
 - The patterns live in `scripts/attribution.ts`, with tests in `tests/attribution.test.ts`. Add a new pattern there, with a test, if a new form ever shows up. The word "claude" on its own is deliberately not banned.
 - The workflow uses `pull_request_target`, so both the workflow and the rules come from `main` and a PR can't loosen its own check (Copilot finding on PR #6). It never checks out PR code. The one PR that moved the trigger from `pull_request` to `pull_request_target` (PR #7) got no run, because the `pull_request_target` workflow didn't exist on `main` yet. Every later PR gets a run.
 - `no-attribution` must be a required status check on `main` (Abiodun sets this in branch protection).
-- Keep the manual habit too: `git log --format='%an <%ae> | %cn <%ce>%n%b' origin/main..HEAD` before every push.
+- Keep the manual habit too: `git log --format='%an <%ae> | %cn <%ce>%n%B' origin/main..HEAD` before every push.
