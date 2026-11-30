@@ -28,7 +28,7 @@ async function main(): Promise<void> {
     warn(`Could not list repos (${(err as Error).message}); keeping the previous portfolio data.`);
     const previous = await readFile(DATA_FILE, 'utf8').catch(() => null);
     if (!previous) {
-      const empty: PortfolioData = { generatedAt: new Date().toISOString(), schemaVersion: 1, projects: [], skipped: [] };
+      const empty: PortfolioData = { generatedAt: new Date().toISOString(), schemaVersion: 2, projects: [], skipped: [] };
       await mkdir(dirname(DATA_FILE), { recursive: true });
       await writeFile(DATA_FILE, `${JSON.stringify(empty, null, 2)}\n`);
     }

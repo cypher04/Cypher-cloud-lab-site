@@ -2,14 +2,27 @@
   "name": "Cloud Data Platform",
   "slug": "cloud-data-platform",
   "summary": "A private Azure data platform that lands, stores and serves data with no public endpoints.",
-  "scenario": "Scenario brief: a retailer needs a secure place to land daily sales data without exposing storage to the internet.",
-  "stack": ["Terraform", "Azure"],
-  "services": ["Azure Data Lake Storage", "Private Endpoints"],
+  "problem": "A retailer's daily sales data needs a secure landing place without exposing storage to the internet.",
+  "stack": [
+    "Terraform",
+    "Azure"
+  ],
+  "services": [
+    "Azure Data Lake Storage",
+    "Private Endpoints"
+  ],
   "diagram": "docs/architecture.svg",
-  "highlights": ["Fully private networking", "Tested with terraform test"],
-  "decisions": [{ "title": "Private endpoints over service endpoints", "why": "Traffic never leaves the virtual network." }],
+  "highlights": [
+    "Fully private networking",
+    "Tested with terraform test"
+  ],
+  "decisions": [
+    {
+      "title": "Private endpoints over service endpoints",
+      "why": "Traffic never leaves the virtual network."
+    }
+  ],
   "scalability": "Storage scales without changes; compute is sized by variables per environment.",
   "cost_monthly_gbp": 0,
-  "review": { "verdict": "Approved", "date": "2026-12-07" },
   "status": "Shipped"
 }

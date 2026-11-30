@@ -7,10 +7,16 @@ test('the example portfolio.json is valid', () => {
   assert.deepEqual(validate(schema, validFile()), []);
 });
 
-test('review is optional', () => {
+test('v1 fields scenario and review are no longer accepted', () => {
+  const errors = validate(schema, { ...validFile(), scenario: 'Scenario brief: a fictional client.', review: {} }).join('\n');
+  assert.match(errors, /unknown property "scenario"/);
+  assert.match(errors, /unknown property "review"/);
+});
+
+test('problem is required', () => {
   const f = validFile();
-  delete f.review;
-  assert.deepEqual(validate(schema, f), []);
+  delete f.problem;
+  assert.deepEqual(validate(schema, f), ['/: missing required property "problem"']);
 });
 
 test('reports a missing required property', () => {
@@ -30,14 +36,14 @@ test('rejects wrong types, bad enums, patterns and dates', () => {
     cost_monthly_gbp: '12',
     status: 'Done',
     diagram: 'docs/architecture.gif',
-    review: { verdict: 'Approved', date: '2026-02-30' },
+    problem: 'too short',
   });
   assert.equal(errors.length, 5, errors.join('\n'));
   assert.match(errors.join('\n'), /\/slug: must match/);
   assert.match(errors.join('\n'), /\/cost_monthly_gbp: expected number, got string/);
   assert.match(errors.join('\n'), /\/status: must be one of/);
   assert.match(errors.join('\n'), /\/diagram: must match/);
-  assert.match(errors.join('\n'), /\/review\/date: must be a date/);
+  assert.match(errors.join('\n'), /\/problem: must be at least 20 characters/);
 });
 
 test('checks array bounds, uniqueness and nested items', () => {

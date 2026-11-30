@@ -1,18 +1,11 @@
-// Types for portfolio.json v1. Keep in step with schema/portfolio.schema.json:
+// Types for portfolio.json v2. Keep in step with schema/portfolio.schema.json:
 // the schema is the contract, these types are how the site reads it.
 
 export type ProjectStatus = 'Building' | 'In review' | 'Shipped';
-export type ReviewVerdict = 'Approved' | 'Changes requested';
 
 export interface Decision {
   title: string;
   why: string;
-}
-
-export interface Review {
-  verdict: ReviewVerdict;
-  /** ISO date, YYYY-MM-DD. */
-  date: string;
 }
 
 /** Exactly what a project repo's portfolio.json contains. */
@@ -20,7 +13,8 @@ export interface PortfolioFile {
   name: string;
   slug: string;
   summary: string;
-  scenario: string;
+  /** The problem it solves. No client or company name. */
+  problem: string;
   stack: string[];
   services: string[];
   /** Repo-relative path to the architecture diagram. */
@@ -29,7 +23,6 @@ export interface PortfolioFile {
   decisions: Decision[];
   scalability: string;
   cost_monthly_gbp: number;
-  review?: Review;
   status: ProjectStatus;
 }
 
@@ -62,7 +55,7 @@ export interface SkippedProject {
 export interface PortfolioData {
   /** ISO date-time the pipeline ran. */
   generatedAt: string;
-  schemaVersion: 1;
+  schemaVersion: 2;
   projects: PortfolioProject[];
   skipped: SkippedProject[];
 }

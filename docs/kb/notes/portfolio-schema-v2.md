@@ -1,0 +1,16 @@
+# portfolio.json v2: only Shipped projects go public
+
+- **Area:** Pipeline
+- **Tags:** `schema`, `portfolio`
+- **Last checked:** 2026-11-30
+
+## The gotcha
+A project with a valid `portfolio.json` can still be missing from the site. Since v2 the pull keeps only `"status": "Shipped"`. A `Building` or `In review` project is skipped quietly: it isn't in `skipped` and isn't logged to RAID, because it isn't an error.
+
+## Do this
+- Use `problem` (2-3 sentences, no client or company name). `scenario` and `review` from v1 are now rejected as unknown properties.
+- Set `"status": "Shipped"` only when the project is finished, then the next build picks it up.
+- A copyable template lives in the project files under `site-portfolio/`.
+
+## Why
+Rule 8 (Decision log, 30 Nov): no fictional clients on the site, and only finished work is public. The schema is the contract (`schema/portfolio.schema.json`); the types in `src/lib/portfolio/types.ts` follow it.
