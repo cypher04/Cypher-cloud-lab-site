@@ -39,12 +39,13 @@ Changes with **nothing visible** (CI, data pipeline, schema, dependencies) skip 
 
 **How to make them.** Build the mockup as static HTML using the real tokens in `src/styles/tokens.css` and real content, then screenshot it with Playwright at each width and theme. Save everything under `design/mockups/<task-id>/` with names like `home-390-dark.png`.
 
-**How to share.** Push to a `mockup/<task-id>` branch, open a **draft PR** titled `<Task ID> mockup: <page>`, attach the screenshots in the description, link it on the Notion Task, and post it in Slack #general for Abiodun. Mockup PRs are never merged into `main`; close them once the build PR is merged.
+**How to share.** Nia hands the mockup off (section 6). Sam pushes it to a `mockup/<task-id>` branch and opens a **draft PR** titled `<Task ID> mockup: <page>` with the screenshots in the description. Nia links it on the Notion Task and posts it in Slack #general for Abiodun. Mockup PRs are never merged into `main`; close them once the build PR is merged.
 
 **Content rules (mockups and build):**
 - Real content only, from the Master CV and each project's `portfolio.json`. No lorem ipsum.
 - The site is all about Abiodun. Never mention a team, agents or colleagues.
 - Project clients are labelled **Scenario brief**, never presented as real client work.
+- No footer note (or any other note) about an AI team, agents or fictional clients. The "Scenario brief" label on case studies is enough.
 - UK English. Short, confident, plain sentences.
 
 ## 4. Design system
@@ -73,13 +74,15 @@ Changes with **nothing visible** (CI, data pipeline, schema, dependencies) skip 
 - Branches: `feature/<task-id>-short-name`, `fix/<task-id>-short-name`, `mockup/<task-id>`.
 - Commit messages start with the Task ID: `CCL-TASK-17: add project filter`.
 - Keep PRs small: aim for under 400 changed lines; split larger work.
-- Commit identities (no co-author trailers):
-  - Sam: `Sam <362148597+sam-cypherlabs@users.noreply.github.com>`
-  - Nia: `nia-cypherlabs[bot] <362202134+nia-cypherlabs[bot]@users.noreply.github.com>`
+- **Sam is the only contributor.** Author and committer are both `Sam <362148597+sam-cypherlabs@users.noreply.github.com>`. No `Co-Authored-By`, `Claude-Session` or "Generated with/by Claude Code" lines, and no model names, in any commit, PR title, PR body or comment. Check `git log --format='%an <%ae> | %cn <%ce>%n%b' origin/main..HEAD` before every push.
+- **Nia never commits or pushes.** She hands off her finished work in `/mnt/project-files/nia-handoff/<task-id>/` and sets the Task's next step to "Sam to commit". Sam reviews it for data, build and performance, commits it as himself on the task branch, opens the PR and notes on the Task that it came from Nia's work.
 
 ## 7. Pull requests
 
 Use the PR template. Every PR includes the Task ID, a link to the approved mockup, before and after screenshots at 390 px and 1440 px, and the completed checklist. The other developer reviews; Abiodun merges.
+
+- **Straight after opening a PR**, check the stored body with `gh api repos/cypher04/Cypher-cloud-lab-site/pulls/<n> --jq .body`. It must have no "Claude", "Generated with/by" or "Requested by" line; rewrite it if it does. The required `no-attribution` check is the backstop, not the fix.
+- **GitHub Copilot** comments are advisory. Sam resolves every one on his PRs before asking Abiodun to merge (fix it or explain in the PR body) and logs lessons in `docs/kb`. Copilot never blocks a merge.
 
 ## 8. Testing
 
