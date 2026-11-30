@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue/green deployment with App Service slots · Abiodun Seyi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="mockup.css">
+<script>
+  // Mockup only: ?theme=light|dark and ?state=hover|focus pick the frame.
+  const q = new URLSearchParams(location.search);
+  document.documentElement.dataset.theme = q.get('theme') || 'dark';
+  document.documentElement.dataset.state = q.get('state') || '';
+  addEventListener('DOMContentLoaded', () => {
+    if (document.documentElement.dataset.theme === 'light') {
+      const b = document.querySelector('.header-actions .icon-btn');
+      b.setAttribute('aria-label', 'Switch to dark theme');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    }
+  });
+</script>
+</head>
+<body>
+<a class="visually-hidden" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark" href="home.html"><span class="mark" aria-hidden="true">AS</span>Abiodun Seyi</a>
+    <nav class="nav" aria-label="Main">
+      <a href="projects.html">Projects</a>
+      <a href="home.html#experience">Experience</a>
+      <a href="home.html#contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" aria-label="Switch to light theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+
+<main id="main">
+  <div class="container">
+    <header class="cs-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="projects.html">Projects</a><span aria-hidden="true">/</span><span aria-current="page">Blue/green deployment</span></nav>
+      <div style="display:flex;gap:var(--space-2);flex-wrap:wrap"><span class="scenario">Scenario brief · fictional insurer</span><span class="status">Building · ships 11 Dec 2026</span></div>
+      <h1>Blue/green deployment with App Service slots</h1>
+      <p class="lede">Zero-downtime releases for an online quote portal, built in Terraform: deploy to an idle slot, gate the swap on a health check, and roll back with one swap.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/cypher04/azure_blue_green_deployment_with_slots">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+          View the Terraform
+        </a>
+      </div>
+      <dl class="kpis">
+        <div class="kpi"><dt class="k">Rollback target</dt><dd class="v" style="margin:0">&lt; 5 min</dd><dd class="s" style="margin:0">Swap back to the last slot</dd></div>
+        <div class="kpi"><dt class="k">Peak load</dt><dd class="v" style="margin:0">30 req/s</dd><dd class="s" style="margin:0">~2,000 quotes a day</dd></div>
+        <div class="kpi"><dt class="k">Budget</dt><dd class="v" style="margin:0">£550 / mo</dd><dd class="s" style="margin:0">Set by the brief</dd></div>
+        <div class="kpi"><dt class="k">Region</dt><dd class="v" style="margin:0">UK South</dd><dd class="s" style="margin:0">UK GDPR in scope</dd></div>
+      </dl>
+    </header>
+
+    <div class="cs-layout">
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <a href="#brief">Scenario brief</a>
+        <a href="#architecture" aria-current="true">Architecture</a>
+        <a href="#decisions">Key decisions</a>
+        <a href="#scale">Scalability</a>
+        <a href="#review">Review results</a>
+        <a href="#cost">Cost</a>
+      </nav>
+
+      <div class="cs-body">
+        <section class="cs-sec" id="brief" aria-labelledby="h-brief">
+          <h2 id="h-brief"><span class="num">01</span>Scenario brief</h2>
+          <p>A UK home-insurance provider with about 250 staff runs an online quote portal. Every release needs a two-hour Sunday maintenance window; the last one broke quotes for 40 minutes and rollback was manual, so the business now delays releases.</p>
+          <div class="brief">
+            <h3>What the brief asked for</h3>
+            <ul class="checks" role="list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Zero-downtime releases: deploy to an idle slot, then swap. The active slot is declared in Terraform.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Rollback in under five minutes by swapping back.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Public traffic only through a WAF in Prevention mode on OWASP rules.</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Database reachable only through a private endpoint; secrets in Key Vault via managed identity.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cs-sec" id="architecture" aria-labelledby="h-arch">
+          <h2 id="h-arch"><span class="num">02</span>Architecture</h2>
+          <p>Select any component to see what it does and why it's there.</p>
+          <figure class="diagram" style="margin:0">
+            <div class="diagram-bar">
+              <span>UK South · one resource group per environment</span>
+              <div class="zoom" role="group" aria-label="Diagram zoom">
+                <button class="icon-btn" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <button class="icon-btn" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                <button class="icon-btn" type="button" aria-label="Reset zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg></button>
+              </div>
+            </div>
+            <div class="diagram-stage">
+              <div class="arch">
+                <div class="link" style="justify-content:flex-start">Internet · HTTPS</div>
+                <button class="node" type="button" aria-pressed="false" data-n="agw"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg></span><span><b>Application Gateway WAF v2</b><small>OWASP · Prevention · autoscale 1–5</small></span></button>
+                <div class="arch-zone">
+                  <span class="zl">vnet · NSG on every subnet</span>
+                  <div class="arch-zone" style="background:transparent">
+                    <span class="zl">App Service plan (Standard)</span>
+                    <div class="arch-row r2">
+                      <button class="node" type="button" aria-pressed="true" data-n="prod"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></span><span><b>Production slot</b><small>live · blue</small></span></button>
+                      <button class="node" type="button" aria-pressed="false" data-n="stage"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" stroke-dasharray="3 3"/><path d="M8 21h8"/></svg></span><span><b>Staging slot</b><small>idle · green · /health</small></span></button>
+                    </div>
+                    <div class="swap" aria-hidden="true">⇄ swap after /health passes</div>
+                  </div>
+                  <div class="arch-row r3">
+                    <button class="node" type="button" aria-pressed="false" data-n="sql"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg></span><span><b>Azure SQL Database</b><small>private endpoint only</small></span></button>
+                    <button class="node" type="button" aria-pressed="false" data-n="kv"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg></span><span><b>Key Vault</b><small>RBAC · managed identity</small></span></button>
+                    <button class="node" type="button" aria-pressed="false" data-n="mon"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span><b>App Insights + Log Analytics</b><small>swap and error signals</small></span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption class="explain" aria-live="polite">
+              <span class="t">Production slot <span class="tags"><span style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--color-text-subtle)">azurerm_linux_web_app</span></span></span>
+              <p>Serves all live traffic. Releases never touch it directly: new code goes to the staging slot, warms up and passes /health first.</p>
+              <p class="why"><b>Why it's here:</b> the swap is a routing change inside one App Service plan, so users never see a cold start or a maintenance page.</p>
+            </figcaption>
+          </figure>
+          <p class="hint">On touch screens: tap a component; pinch or use the buttons to zoom. Every control also works with a keyboard.</p>
+        </section>
+
+        <section class="cs-sec" id="decisions" aria-labelledby="h-dec">
+          <h2 id="h-dec"><span class="num">03</span>Key decisions</h2>
+          <div class="decisions">
+            <article class="decision">
+              <h3>WAF v2 autoscale from 1 instance to stay inside £550</h3>
+              <div class="tradeoff">
+                <div><span>Chose</span><p>Minimum 1, maximum 5 instances. Production would run a minimum of 2 for zone resilience; the README says so.</p></div>
+                <div><span>Instead of</span><p>A fixed minimum of 2, which would take most of the monthly budget before App Service, database and monitoring.</p></div>
+              </div>
+            </article>
+            <article class="decision">
+              <h3>Azure SQL Database over PostgreSQL Flexible Server</h3>
+              <div class="tradeoff">
+                <div><span>Chose</span><p>Azure SQL with a private endpoint and Entra ID sign-in through the app's managed identity: no passwords in config.</p></div>
+                <div><span>Instead of</span><p>PostgreSQL Flexible Server. [Abiodun: one line on why, in your words]</p></div>
+              </div>
+            </article>
+            <article class="decision">
+              <h3>The active slot lives in Terraform</h3>
+              <div class="tradeoff">
+                <div><span>Chose</span><p>A variable declares which slot is live, so a swap is a reviewed plan, and state never drifts from reality.</p></div>
+                <div><span>Instead of</span><p>Swapping by hand in the portal, which is how the last outage happened.</p></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="cs-sec" id="scale" aria-labelledby="h-scale">
+          <h2 id="h-scale"><span class="num">04</span>Scalability</h2>
+          <p>The brief expects 3x growth within 12 months of a marketing push. The gateway autoscales from 1 to 5 instances and nothing is sized by hand: instance counts, SKUs and regions are variables per environment.</p>
+        </section>
+
+        <section class="cs-sec" id="review" aria-labelledby="h-review">
+          <h2 id="h-review"><span class="num">05</span>Review results</h2>
+          <p>Results appear here once the build passes its checks. Nothing is shown until it's real.</p>
+          <div class="pending">
+            <div class="row"><code>terraform fmt · validate</code><span class="st">Pending</span></div>
+            <div class="row"><code>tflint · checkov</code><span class="st">Pending</span></div>
+            <div class="row"><code>terraform test (mock providers)</code><span class="st">Pending</span></div>
+            <div class="row"><code>WAF blocks a test SQL injection</code><span class="st">Pending</span></div>
+            <div class="row"><code>Swap under load, zero failed requests</code><span class="st">Pending</span></div>
+          </div>
+        </section>
+
+        <section class="cs-sec" id="cost" aria-labelledby="h-cost">
+          <h2 id="h-cost"><span class="num">06</span>Cost</h2>
+          <div class="cost">
+            <p>Monthly estimate from Infracost against the £550 budget.</p>
+            <div class="bar" role="img" aria-label="Estimate pending"><i></i></div>
+            <div class="facts"><span>Estimate: <b>pending</b></span><span>Budget: <b>£550 a month</b></span></div>
+          </div>
+        </section>
+
+        <a class="next" href="projects.html"><span>Next project</span><b>Private cloud data platform →</b></a>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <p>© 2026 Abiodun Seyi</p>
+    <nav aria-label="Footer"><a href="projects.html">Projects</a><a href="https://github.com/cypher04">GitHub</a><a href="mailto:abiodunseyi.contact@gmail.com">Email</a></nav>
+  </div>
+</footer>
+<script>
+  const st = document.documentElement.dataset.state;
+  if (st === 'diagram-start') {
+    document.querySelectorAll('.node').forEach(n => n.setAttribute('aria-pressed', 'false'));
+    document.querySelector('.explain').innerHTML = '<span class="t">Select a component</span><p>Each box explains what it does and why it\'s in the design.</p>';
+    document.getElementById('architecture').scrollIntoView();
+  }
+  if (st === 'diagram-waf') {
+    document.querySelectorAll('.node').forEach(n => n.setAttribute('aria-pressed', n.dataset.n === 'agw' ? 'true' : 'false'));
+    document.querySelector('.explain').innerHTML = '<span class="t">Application Gateway WAF v2</span><p>The only public entry point. OWASP managed rules in Prevention mode block attacks such as SQL injection before they reach the app.</p><p class="why"><b>Why it\'s here:</b> the brief allows public traffic only through a WAF, and autoscale 1–5 absorbs renewal-season peaks.</p>';
+    document.getElementById('architecture').scrollIntoView();
+  }
+  if (st === 'diagram-prod') document.getElementById('architecture').scrollIntoView();
+</script>
+</body>
+</html>
