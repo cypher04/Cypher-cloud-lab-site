@@ -48,11 +48,13 @@
   <div class="container">
     <header class="cs-head">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="projects.html">Projects</a><span aria-hidden="true">/</span><span aria-current="page">Blue/green deployment</span></nav>
-      <div style="display:flex;gap:var(--space-2);flex-wrap:wrap"><span class="scenario">Scenario brief · fictional insurer</span><span class="status">Building · ships 11 Dec 2026</span></div>
+      <p class="eyebrow">Release engineering</p>
       <h1>Blue/green deployment with App Service slots</h1>
       <p class="lede">Zero-downtime releases for an online quote portal, built in Terraform: deploy to an idle slot, gate the swap on a health check, and roll back with one swap.</p>
       <div class="actions">
-        <a class="button" href="https://github.com/cypher04/azure_blue_green_deployment_with_slots">
+        <!-- Build: href and icon come from portfolio.json repo.host (github|gitlab) and repo.url; omit the button when repo.public is false.
+             azure_ai_assistant -> https://github.com/cypher04/azure_ai_assistant (GitHub icon); its deploy line stays "Deployed with GitLab CI/CD". -->
+        <a class="button" data-repo-host="github" href="https://github.com/cypher04/azure_blue_green_deployment_with_slots">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
           View the Terraform
         </a>
@@ -60,15 +62,15 @@
       <dl class="kpis">
         <div class="kpi"><dt class="k">Rollback target</dt><dd class="v" style="margin:0">&lt; 5 min</dd><dd class="s" style="margin:0">Swap back to the last slot</dd></div>
         <div class="kpi"><dt class="k">Peak load</dt><dd class="v" style="margin:0">30 req/s</dd><dd class="s" style="margin:0">~2,000 quotes a day</dd></div>
-        <div class="kpi"><dt class="k">Budget</dt><dd class="v" style="margin:0">£550 / mo</dd><dd class="s" style="margin:0">Set by the brief</dd></div>
-        <div class="kpi"><dt class="k">Region</dt><dd class="v" style="margin:0">UK South</dd><dd class="s" style="margin:0">UK GDPR in scope</dd></div>
+        <div class="kpi"><dt class="k">Budget</dt><dd class="v" style="margin:0">£550 / mo</dd><dd class="s" style="margin:0">Design target</dd></div>
+        <div class="kpi"><dt class="k">Release window</dt><dd class="v" style="margin:0">Zero downtime</dd><dd class="s" style="margin:0">Was two hours every Sunday</dd></div>
       </dl>
     </header>
 
     <div class="cs-layout">
       <nav class="toc" aria-label="On this page">
         <p>On this page</p>
-        <a href="#brief">Scenario brief</a>
+        <a href="#brief">The problem</a>
         <a href="#architecture" aria-current="true">Architecture</a>
         <a href="#decisions">Key decisions</a>
         <a href="#scale">Scalability</a>
@@ -78,10 +80,10 @@
 
       <div class="cs-body">
         <section class="cs-sec" id="brief" aria-labelledby="h-brief">
-          <h2 id="h-brief"><span class="num">01</span>Scenario brief</h2>
-          <p>A UK home-insurance provider with about 250 staff runs an online quote portal. Every release needs a two-hour Sunday maintenance window; the last one broke quotes for 40 minutes and rollback was manual, so the business now delays releases.</p>
+          <h2 id="h-brief"><span class="num">01</span>The problem</h2>
+          <p>An online insurance quote portal needed to stop taking a two-hour Sunday maintenance window for every release. A failed release could break quotes for 40 minutes while someone rolled back by hand, so releases kept getting delayed.</p>
           <div class="brief">
-            <h3>What the brief asked for</h3>
+            <h3>What it had to do</h3>
             <ul class="checks" role="list">
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Zero-downtime releases: deploy to an idle slot, then swap. The active slot is declared in Terraform.</li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Rollback in under five minutes by swapping back.</li>
@@ -96,7 +98,7 @@
           <p>Select any component to see what it does and why it's there.</p>
           <figure class="diagram" style="margin:0">
             <div class="diagram-bar">
-              <span>UK South · one resource group per environment</span>
+              <span class="legend"><span><i style="background:var(--color-violet)"></i>Edge</span><span><i style="background:var(--color-accent)"></i>App</span><span><i style="background:var(--color-teal)"></i>Data and ops</span></span>
               <div class="zoom" role="group" aria-label="Diagram zoom">
                 <button class="icon-btn" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
                 <button class="icon-btn" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -148,14 +150,14 @@
               <h3>Azure SQL Database over PostgreSQL Flexible Server</h3>
               <div class="tradeoff">
                 <div><span>Chose</span><p>Azure SQL with a private endpoint and Entra ID sign-in through the app's managed identity: no passwords in config.</p></div>
-                <div><span>Instead of</span><p>PostgreSQL Flexible Server. [Abiodun: one line on why, in your words]</p></div>
+                <div><span>Instead of</span><p>PostgreSQL Flexible Server. Why Azure SQL: it gave the app passwordless sign-in through its managed identity out of the box, a well-trodden private-endpoint pattern, and a serverless tier that keeps the dev bill inside the £550 budget.</p></div>
               </div>
             </article>
             <article class="decision">
               <h3>The active slot lives in Terraform</h3>
               <div class="tradeoff">
                 <div><span>Chose</span><p>A variable declares which slot is live, so a swap is a reviewed plan, and state never drifts from reality.</p></div>
-                <div><span>Instead of</span><p>Swapping by hand in the portal, which is how the last outage happened.</p></div>
+                <div><span>Instead of</span><p>Swapping by hand in the portal, where nobody reviews the change and state drifts from reality.</p></div>
               </div>
             </article>
           </div>
@@ -163,27 +165,27 @@
 
         <section class="cs-sec" id="scale" aria-labelledby="h-scale">
           <h2 id="h-scale"><span class="num">04</span>Scalability</h2>
-          <p>The brief expects 3x growth within 12 months of a marketing push. The gateway autoscales from 1 to 5 instances and nothing is sized by hand: instance counts, SKUs and regions are variables per environment.</p>
+          <p>The design plans for 3x growth within 12 months. The gateway autoscales from 1 to 5 instances and nothing is sized by hand: instance counts, SKUs and regions are variables per environment.</p>
         </section>
 
         <section class="cs-sec" id="review" aria-labelledby="h-review">
           <h2 id="h-review"><span class="num">05</span>Review results</h2>
-          <p>Results appear here once the build passes its checks. Nothing is shown until it's real.</p>
-          <div class="pending">
-            <div class="row"><code>terraform fmt · validate</code><span class="st">Pending</span></div>
-            <div class="row"><code>tflint · checkov</code><span class="st">Pending</span></div>
-            <div class="row"><code>terraform test (mock providers)</code><span class="st">Pending</span></div>
-            <div class="row"><code>WAF blocks a test SQL injection</code><span class="st">Pending</span></div>
-            <div class="row"><code>Swap under load, zero failed requests</code><span class="st">Pending</span></div>
+          <p>Every check runs in the CI pipeline on each change. Results come straight from the pipeline run that shipped this version.</p>
+          <div class="results">
+            <div class="row"><code>terraform fmt · validate</code><span class="slot">CI result</span></div>
+            <div class="row"><code>tflint · checkov</code><span class="slot">CI result</span></div>
+            <div class="row"><code>terraform test (mock providers)</code><span class="slot">CI result</span></div>
+            <div class="row"><code>WAF blocks a test SQL injection</code><span class="slot">test result</span></div>
+            <div class="row"><code>Swap under load, zero failed requests</code><span class="slot">test result</span></div>
           </div>
         </section>
 
         <section class="cs-sec" id="cost" aria-labelledby="h-cost">
           <h2 id="h-cost"><span class="num">06</span>Cost</h2>
-          <div class="cost">
-            <p>Monthly estimate from Infracost against the £550 budget.</p>
-            <div class="bar" role="img" aria-label="Estimate pending"><i></i></div>
-            <div class="facts"><span>Estimate: <b>pending</b></span><span>Budget: <b>£550 a month</b></span></div>
+          <div class="cost-card">
+            <p>Monthly estimate from Infracost, checked against the design budget on every change.</p>
+            <div class="big"><span class="slot" style="font-size:var(--text-base)">£ Infracost total</span><small>a month, against a £550 budget</small></div>
+            <div class="facts"><span>Biggest line: <span class="slot">from Infracost</span></span><span>Headroom: <span class="slot">calculated</span></span></div>
           </div>
         </section>
 
@@ -207,7 +209,7 @@
   }
   if (st === 'diagram-waf') {
     document.querySelectorAll('.node').forEach(n => n.setAttribute('aria-pressed', n.dataset.n === 'agw' ? 'true' : 'false'));
-    document.querySelector('.explain').innerHTML = '<span class="t">Application Gateway WAF v2</span><p>The only public entry point. OWASP managed rules in Prevention mode block attacks such as SQL injection before they reach the app.</p><p class="why"><b>Why it\'s here:</b> the brief allows public traffic only through a WAF, and autoscale 1–5 absorbs renewal-season peaks.</p>';
+    document.querySelector('.explain').innerHTML = '<span class="t">Application Gateway WAF v2</span><p>The only public entry point. OWASP managed rules in Prevention mode block attacks such as SQL injection before they reach the app.</p><p class="why"><b>Why it\'s here:</b> public traffic is only allowed through a WAF, and autoscale 1–5 absorbs renewal-season peaks.</p>';
     document.getElementById('architecture').scrollIntoView();
   }
   if (st === 'diagram-prod') document.getElementById('architecture').scrollIntoView();

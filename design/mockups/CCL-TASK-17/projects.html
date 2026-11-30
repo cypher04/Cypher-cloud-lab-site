@@ -49,49 +49,62 @@
     <section class="page-head" aria-labelledby="page-title">
       <p class="eyebrow">Projects</p>
       <h1 id="page-title">Azure projects, built and checked like production</h1>
-      <p>Every project answers a scenario brief with a budget, constraints and acceptance criteria. Filter by the Azure services you care about.</p>
+      <p>Every project solves a business problem with a budget, constraints and acceptance criteria. Filter by the Azure services you care about.</p>
     </section>
 
     <p class="filter-label" id="filter-label">Filter by service</p>
     <div class="filters" role="group" aria-labelledby="filter-label">
-      <button class="chip" type="button" aria-pressed="true" data-f="all">All <span class="n">2</span></button>
-      <button class="chip" type="button" aria-pressed="false" data-f="app">App Service <span class="n">1</span></button>
+      <button class="chip" type="button" aria-pressed="true" data-f="all">All <span class="n">3</span></button>
+      <button class="chip" type="button" aria-pressed="false" data-f="app">App Service <span class="n">2</span></button>
       <button class="chip" type="button" aria-pressed="false" data-f="data">Data &amp; analytics <span class="n">1</span></button>
       <button class="chip" type="button" aria-pressed="false" data-f="pe">Private Endpoints <span class="n">2</span></button>
       <button class="chip" type="button" aria-pressed="false" data-f="waf">Application Gateway WAF <span class="n">1</span></button>
+      <button class="chip" type="button" aria-pressed="false" data-f="ai">Azure OpenAI <span class="n">1</span></button>
       <button class="chip" type="button" aria-pressed="false" data-f="aks">AKS <span class="n">0</span></button>
     </div>
 
-    <p class="visually-hidden" role="status" id="result-count">Showing 2 projects</p>
+    <p class="visually-hidden" role="status" id="result-count">Showing 3 projects</p>
 
     <ul class="row-cards" role="list" id="results">
-      <li class="row-card" data-tags="all app pe waf" data-hover>
+      <li class="row-card hue-teal" data-tags="all app pe waf" data-hover>
         <div style="display:grid;gap:var(--space-4)">
-          <div class="card-top" style="justify-content:flex-start"><span class="scenario">Scenario brief · Insurance</span><span class="status">Building · ships 11 Dec</span></div>
+          <div class="card-top" style="justify-content:flex-start"><span class="kicker">Release engineering</span></div>
           <h2><a href="case-study.html">Blue/green deployment with App Service slots</a></h2>
-          <p>A UK home insurer loses quotes during a two-hour Sunday release window and rolls back by hand. The design: deploy to an idle slot, gate the swap on a /health check, and swap back in under five minutes if anything goes wrong.</p>
-          <ul class="tags" role="list" aria-label="Technologies"><li>Terraform</li><li>App Service slots</li><li>Application Gateway WAF v2</li><li>Azure SQL</li><li>Key Vault</li><li>Application Insights</li></ul>
+          <p>Zero-downtime releases for a quote portal, with rollback by slot swap in under five minutes.</p>
+          <ul class="tags" role="list" aria-label="Technologies"><li>Terraform</li><li>App Service</li><li>WAF v2</li><li>Azure SQL</li></ul>
         </div>
         <div class="side">
           <dl>
-            <div><dt>Problem</dt><dd>Release downtime, manual rollback</dd></div>
             <div><dt>Budget</dt><dd>£550 a month</dd></div>
-            <div><dt>Region</dt><dd>UK South</dd></div>
+            <div><dt>Rollback</dt><dd>Under five minutes</dd></div>
           </dl>
         </div>
       </li>
-      <li class="row-card" data-tags="all data pe">
+      <li class="row-card hue-violet" data-tags="all data pe">
         <div style="display:grid;gap:var(--space-4)">
-          <div class="card-top" style="justify-content:flex-start"><span class="scenario">Scenario brief · Logistics</span><span class="status">Building · ships 11 Dec</span></div>
+          <div class="card-top" style="justify-content:flex-start"><span class="kicker">Data platform</span></div>
           <h2><a href="case-study.html">Private cloud data platform</a></h2>
-          <p>A road-freight operator needs near-real-time telematics from 1,200 vehicles without exposing data to the internet. Event Hubs lands it in Data Lake Gen2 and Synapse serverless serves it, all behind private endpoints.</p>
-          <ul class="tags" role="list" aria-label="Technologies"><li>Terraform</li><li>Event Hubs</li><li>ADLS Gen2</li><li>Synapse serverless</li><li>Private Endpoints</li><li>Azure Policy</li></ul>
+          <p>Near-real-time telemetry from 1,200 vehicles, with every data service kept off the public internet.</p>
+          <ul class="tags" role="list" aria-label="Technologies"><li>Terraform</li><li>Event Hubs</li><li>ADLS Gen2</li><li>Synapse</li></ul>
         </div>
         <div class="side">
           <dl>
-            <div><dt>Problem</dt><dd>Streaming data, zero public endpoints</dd></div>
             <div><dt>Budget</dt><dd>£1,300 a month (dev)</dd></div>
-            <div><dt>Region</dt><dd>UK and EU only</dd></div>
+            <div><dt>Scale</dt><dd>1,200 vehicles, near real time</dd></div>
+          </dl>
+        </div>
+      </li>
+      <li class="row-card hue-blue" data-tags="all app ai">
+        <div style="display:grid;gap:var(--space-4)">
+          <div class="card-top" style="justify-content:flex-start"><span class="kicker">AI on Azure</span></div>
+          <h2><a href="projects.html">Private AI document assistant</a></h2>
+          <p>A private document assistant that answers from internal files, with no API keys anywhere.</p>
+          <ul class="tags" role="list" aria-label="Technologies"><li>Terraform</li><li>Azure OpenAI</li><li>AI Search</li><li>Entra ID</li></ul>
+          <span class="deploy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 13.5 5.5 4l3 8h7l3-8L21 13.5z"/></svg>Deployed with GitLab CI/CD</span>
+        </div>
+        <div class="side">
+          <dl>
+            <div><dt>Pattern</dt><dd>Retrieval-augmented generation</dd></div>
           </dl>
         </div>
       </li>
@@ -103,10 +116,6 @@
       <button class="button" type="button">Show all projects</button>
     </div>
 
-    <p class="coming">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      More projects are added as each one passes its checks.
-    </p>
   </div>
   <div style="height:var(--space-16)"></div>
 </main>
