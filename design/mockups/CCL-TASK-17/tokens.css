@@ -25,6 +25,15 @@
   --color-accent-soft: rgb(76 157 255 / 0.12);
   --color-on-accent: #0b0d12; /* PROPOSED: text on accent (white on #4c9dff is 2.8:1, fails AA) */
 
+  /* Colour: supporting hues (PROPOSED, Abiodun 30 Nov: "some colour, premium, not loud").
+     Decorative and wayfinding only: icon tiles, card edges, diagram layers, glows.
+     Actions and links stay on the one blue accent. Text uses of these pass AA (checked 30 Nov). */
+  --color-teal: #5eead4;
+  --color-teal-soft: rgb(45 212 191 / 0.12);
+  --color-violet: #c4b5fd;
+  --color-violet-soft: rgb(139 92 246 / 0.14);
+  --glow-hero: radial-gradient(45% 55% at 22% 18%, rgb(76 157 255 / 0.18), transparent 70%), radial-gradient(35% 45% at 62% 8%, rgb(139 92 246 / 0.14), transparent 70%), radial-gradient(30% 40% at 85% 40%, rgb(45 212 191 / 0.10), transparent 70%);
+
   /* Colour: status dots (PROPOSED, decorative only, always paired with a text label) */
   --color-ok: #3fb950;
   --color-warn: #d29922;
@@ -93,6 +102,11 @@
     --color-on-accent: #ffffff;
     --color-ok: #1a7f37;
     --color-warn: #9a6700;
+    --color-teal: #0f766e;
+    --color-teal-soft: rgb(13 148 136 / 0.10);
+    --color-violet: #6d28d9;
+    --color-violet-soft: rgb(124 58 237 / 0.09);
+    --glow-hero: radial-gradient(45% 55% at 22% 18%, rgb(11 107 211 / 0.10), transparent 70%), radial-gradient(35% 45% at 62% 8%, rgb(124 58 237 / 0.08), transparent 70%), radial-gradient(30% 40% at 85% 40%, rgb(13 148 136 / 0.07), transparent 70%);
     --shadow-md: 0 8px 24px rgb(15 20 32 / 0.08);
     color-scheme: light;
   }
@@ -114,6 +128,11 @@
   --color-on-accent: #ffffff;
   --color-ok: #1a7f37;
   --color-warn: #9a6700;
+  --color-teal: #0f766e;
+  --color-teal-soft: rgb(13 148 136 / 0.10);
+  --color-violet: #6d28d9;
+  --color-violet-soft: rgb(124 58 237 / 0.09);
+  --glow-hero: radial-gradient(45% 55% at 22% 18%, rgb(11 107 211 / 0.10), transparent 70%), radial-gradient(35% 45% at 62% 8%, rgb(124 58 237 / 0.08), transparent 70%), radial-gradient(30% 40% at 85% 40%, rgb(13 148 136 / 0.07), transparent 70%);
   --shadow-md: 0 8px 24px rgb(15 20 32 / 0.08);
   color-scheme: light;
 }
