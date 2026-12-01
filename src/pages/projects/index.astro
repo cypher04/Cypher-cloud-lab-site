@@ -2,7 +2,7 @@
 // Projects (CCL-TASK-13), built from the approved mockup v5 (CCL-DEC-43).
 // Filter chips come from the services the published projects use, so a chip
 // never leads to an empty list. With no projects, the list and filters are
-// replaced by a link to the code on GitHub.
+// replaced by a link to the code on GitHub. One chip is still useful: All is the other choice.
 import Base from '../../layouts/Base.astro';
 import ProjectRow from '../../components/ProjectRow.astro';
 import { projects } from '../../data/portfolio.ts';
@@ -25,7 +25,7 @@ const noun = projects.length === 1 ? 'project' : 'projects';
         <h1 id="page-title">Azure projects, built and checked like production</h1>
         <p>
           Every project solves a business problem with a budget, constraints and acceptance criteria.{
-            filters.length > 1 && ' Filter by the Azure services you care about.'
+            filters.length > 0 && ' Filter by the Azure services you care about.'
           }
         </p>
       </section>
@@ -33,7 +33,7 @@ const noun = projects.length === 1 ? 'project' : 'projects';
       {
         projects.length > 0 ? (
           <>
-            {filters.length > 1 && (
+            {filters.length > 0 && (
               <>
                 <p class="filter-label" id="filter-label" hidden>Filter by service</p>
                 <div class="filters" role="group" aria-labelledby="filter-label" hidden>
