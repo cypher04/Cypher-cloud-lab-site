@@ -8,6 +8,12 @@ export interface Decision {
   why: string;
 }
 
+/** A short label/value pair beside the Projects list card. */
+export interface Fact {
+  label: string;
+  value: string;
+}
+
 export interface CodeLink {
   host: 'github' | 'gitlab';
   url: string;
@@ -20,16 +26,22 @@ export interface PortfolioFile {
   name: string;
   slug: string;
   summary: string;
+  /** Optional short label over the card, e.g. "Release engineering". */
+  category?: string;
   /** The problem it solves. No client or company name. */
   problem: string;
   stack: string[];
   services: string[];
+  /** Optional request or data path for the Home card's flow strip (2-4 steps). */
+  flow?: string[];
   /** Repo-relative path to the architecture diagram. */
   diagram: string;
   highlights: string[];
   decisions: Decision[];
   scalability: string;
   cost_monthly_gbp: number;
+  /** Optional facts beside the Projects list card (max 3). */
+  facts?: Fact[];
   /** Where the code lives; absent means this GitHub repo. */
   code?: CodeLink;
   status: ProjectStatus;
