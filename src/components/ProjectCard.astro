@@ -1,0 +1,50 @@
+---
+// Home "Selected work" card (mockup v5). Optional fields are left out cleanly.
+import Arrow from './Arrow.astro';
+import type { PortfolioProject } from '../lib/portfolio/types.ts';
+import { cardTags, deploysWithGitLab, hueFor } from '../lib/site/cards.ts';
+
+interface Props {
+  project: PortfolioProject;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = `${base}/projects/${project.slug}/`;
+const tags = cardTags(project);
+---
+
+<li class={`card hue-${hueFor(index)}`}>
+  {project.category && <div class="card-top"><span class="kicker">{project.category}</span></div>}
+  <h3><a href={href}>{project.name}</a></h3>
+  <p class="one-liner">{project.summary}</p>
+  {
+    project.flow && (
+      <div class="flow" role="group" aria-label="Request path">
+        {project.flow.map((step, i) => (
+          <>
+            {i > 0 && <i aria-hidden="true">→</i>}
+            <span>{step}</span>
+          </>
+        ))}
+      </div>
+    )
+  }
+  {
+    tags.length > 0 && (
+      <ul class="tags" role="list" aria-label="Technologies">
+        {tags.map((t) => <li>{t}</li>)}
+      </ul>
+    )
+  }
+  {
+    deploysWithGitLab(project) && (
+      <span class="deploy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 13.5 5.5 4l3 8h7l3-8L21 13.5z" /></svg>
+        Deployed with GitLab CI/CD
+      </span>
+    )
+  }
+  <span class="more" aria-hidden="true">Read the case study <Arrow /></span>
+</li>

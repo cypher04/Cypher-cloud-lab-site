@@ -34,4 +34,5 @@ Where Sam and Nia record what they learn building this site, so the same problem
 ### Notes
 - [Lighthouse CI with the GitHub Pages base path](notes/lighthouse-ci-base-path.md) · `lighthouse`, `github-pages`, `ci`
 - [Running TypeScript tests with Node 22](notes/node-typescript-tests.md) · `ci`, `pipeline`
+- [Astro inlines small scripts, which the CSP blocks](notes/astro-scripts-and-csp.md) · `astro`, `csp`, `fonts`
 - [Testing the portfolio pull from an agent sandbox](notes/sandbox-github-api.md) · `pipeline`, `ci`

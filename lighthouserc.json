@@ -5,6 +5,7 @@
       "startServerReadyPattern": "localhost:4321",
       "url": [
         "http://localhost:4321/Cypher-cloud-lab-site/",
+        "http://localhost:4321/Cypher-cloud-lab-site/projects/",
         "http://localhost:4321/Cypher-cloud-lab-site/404.html"
       ],
       "numberOfRuns": 3,
