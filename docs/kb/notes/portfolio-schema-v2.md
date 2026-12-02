@@ -11,6 +11,7 @@ A project with a valid `portfolio.json` can still be missing from the site. Sinc
 - Use `problem` (2-3 sentences, no client or company name). `scenario` and `review` from v1 are now rejected as unknown properties.
 - Set `"status": "Shipped"` only when the project is finished, then the next build picks it up.
 - Optional `code`: `{ "host": "github" | "gitlab", "url": "https://...", "public": true }` says where the code lives for the case study's code button. Leave it out to use the GitHub repo the file came from; `"public": false` hides the button.
+- Optional `decisions[].instead` (10-400 characters): the option not taken and why. With it, the case study shows the decision as "Chose" (`why`) and "Instead of" (`instead`), as in mockup v5; without it, just `why`. Added 2 Dec (CCL-TASK-33); the schema stays v2.
 - A copyable template lives in the project files under `site-portfolio/`.
 
 ## Why

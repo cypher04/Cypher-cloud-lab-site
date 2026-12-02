@@ -32,7 +32,8 @@
         "required": ["title", "why"],
         "properties": {
           "title": { "type": "string" },
-          "why": { "type": "string" }
+          "why": { "type": "string", "description": "What was chosen and why. Shown under \"Chose\" on the case study." },
+          "instead": { "type": "string", "minLength": 10, "maxLength": 400, "description": "Optional: the option not taken and why not. Shown under \"Instead of\"." }
         }
       }
     },

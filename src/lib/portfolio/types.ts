@@ -6,6 +6,8 @@ export type ProjectStatus = 'Building' | 'In review' | 'Shipped';
 export interface Decision {
   title: string;
   why: string;
+  /** Optional: the option not taken and why (case study "Instead of"). */
+  instead?: string;
 }
 
 /** A short label/value pair beside the Projects list card. */
