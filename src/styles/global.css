@@ -76,6 +76,7 @@ a:hover { color: var(--color-text); }
 .meta-row { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); color: var(--color-text-subtle); font-size: var(--text-sm); }
 .meta-row span { display: inline-flex; gap: var(--space-2); align-items: center; }
 .meta-row svg { width: 16px; height: 16px; }
+.meta-row a { display: inline-flex; align-items: center; min-height: 24px; } /* WCAG 2.5.8 target size */
 @media (min-width: 1024px) {
   .hero { grid-template-columns: 1.15fr 0.85fr; align-items: center; padding-block: var(--space-24) var(--space-16); }
 }

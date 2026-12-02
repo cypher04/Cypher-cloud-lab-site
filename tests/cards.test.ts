@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cardTags, deploysWithGitLab, hueFor, projectServiceKeys, serviceFilters, serviceKey } from '../src/lib/site/cards.ts';
+import { cardTags, deploysWithGitLab, hueFor, projectServiceKeys, serviceFilters, serviceKey, shortLabel } from '../src/lib/site/cards.ts';
 import { validate } from '../src/lib/portfolio/validate.ts';
 import { schema, validFile } from './helpers.ts';
 
@@ -8,35 +8,43 @@ test('hues cycle teal, violet, blue', () => {
   assert.deepEqual([0, 1, 2, 3, 4].map(hueFor), ['teal', 'violet', 'blue', 'teal', 'violet']);
 });
 
-test('cards show at most four chips and move GitLab CI/CD to its own line', () => {
-  const p = { stack: ['Terraform', 'GitLab CI/CD', 'Azure OpenAI', 'AI Search', 'Entra ID', 'Key Vault'] };
+test('cards show the IaC tool then short service names, at most four, GitLab on its own line', () => {
+  const p = {
+    stack: ['Terraform', 'Azure', 'Node.js', 'GitLab CI/CD'],
+    services: ['Azure App Service', 'Application Gateway WAF v2', 'Azure SQL Database', 'Key Vault'],
+  };
   assert.equal(deploysWithGitLab(p), true);
-  assert.deepEqual(cardTags(p), ['Terraform', 'Azure OpenAI', 'AI Search', 'Entra ID']);
+  assert.deepEqual(cardTags(p), ['Terraform', 'App Service', 'WAF v2', 'Azure SQL']);
   assert.equal(deploysWithGitLab({ stack: ['Terraform'] }), false);
+  assert.deepEqual(cardTags({ stack: ['Azure'], services: ['Cosmos DB'] }), ['Cosmos DB']);
+  assert.equal(shortLabel('Something New'), 'Something New');
 });
 
-test('service filters count each project once, most used first', () => {
-  const filters = serviceFilters([
-    { services: ['App Service', 'Private Endpoints', 'Key Vault', 'Key Vault'] },
-    { services: ['Event Hubs', 'Private Endpoints', 'Key Vault'] },
-    { services: ['Azure OpenAI', 'Private Endpoints'] },
+test('service filters are short groups, counted once per project', () => {
+  const projects = [
+    { services: ['Azure App Service', 'Deployment slots', 'Application Gateway WAF v2', 'Private Endpoints'] },
+    { services: ['Azure Event Hubs', 'Azure Synapse Analytics', 'Private Endpoints'] },
+    { services: ['Azure OpenAI', 'Azure AI Search', 'Azure App Service'] },
+  ];
+  assert.deepEqual(serviceFilters(projects), [
+    { key: 'app', label: 'App Service', count: 2 },
+    { key: 'data', label: 'Data & analytics', count: 1 },
+    { key: 'pe', label: 'Private Endpoints', count: 2 },
+    { key: 'waf', label: 'Application Gateway WAF', count: 1 },
+    { key: 'ai', label: 'Azure OpenAI', count: 1 },
   ]);
-  assert.deepEqual(filters, [
-    { key: 'key-vault', label: 'Key Vault', count: 2 },
-    { key: 'app-service', label: 'App Service', count: 1 },
-    { key: 'azure-openai', label: 'Azure OpenAI', count: 1 },
-    { key: 'event-hubs', label: 'Event Hubs', count: 1 },
-  ]);
+  assert.equal(projectServiceKeys(projects[0]), 'app pe waf');
   assert.equal(serviceFilters([]).length, 0);
 });
 
-test('a service every project uses gets no chip', () => {
-  assert.deepEqual(serviceFilters([{ services: ['Private Endpoints'] }, { services: ['Private Endpoints'] }]), []);
+test('a group every project uses gets no chip; ungrouped services get none either', () => {
+  assert.deepEqual(serviceFilters([{ services: ['Private Endpoints'] }, { services: ['Private Endpoints', 'Cosmos DB'] }]), []);
 });
 
 test('service keys are safe for data attributes', () => {
   assert.equal(serviceKey('Application Gateway (WAF v2)'), 'application-gateway-waf-v2');
-  assert.equal(projectServiceKeys({ services: ['App Service', 'App service'] }), 'app-service');
+  assert.match(projectServiceKeys({ services: ['Azure App Service', 'App Service'] }), /^[a-z ]+$/);
+  assert.equal(projectServiceKeys({ services: ['Azure App Service', 'App Service'] }), 'app');
 });
 
 test('optional card fields validate', () => {
