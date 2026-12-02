@@ -42,3 +42,16 @@ const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP',
 export function formatGbp(amount: number): string {
   return gbp.format(amount);
 }
+
+/**
+ * Text alternative for the architecture diagram: the project's own
+ * `diagram_alt` when given, otherwise the request path (`flow`) and services.
+ * Shown as the figure caption, so everyone gets it, not only screen readers.
+ */
+export function diagramDescription(
+  project: Pick<PortfolioProject, 'diagram_alt' | 'flow' | 'services'>,
+): string {
+  if (project.diagram_alt) return project.diagram_alt;
+  const services = `Services: ${project.services.join(', ')}.`;
+  return project.flow && project.flow.length > 1 ? `Request path: ${project.flow.join(' → ')}. ${services}` : services;
+}

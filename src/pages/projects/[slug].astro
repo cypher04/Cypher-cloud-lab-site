@@ -5,7 +5,7 @@
 import Base from '../../layouts/Base.astro';
 import { projects } from '../../data/portfolio.ts';
 import type { PortfolioProject } from '../../data/portfolio.ts';
-import { caseStudySections, codeLink, formatGbp, nextProject } from '../../lib/site/case-study.ts';
+import { caseStudySections, codeLink, diagramDescription, formatGbp, nextProject } from '../../lib/site/case-study.ts';
 import '../../styles/case-study.css';
 
 export function getStaticPaths() {
@@ -24,6 +24,7 @@ const num = (id: string) => sections.find((s) => s.id === id)?.num;
 const code = codeLink(project);
 const next = nextProject(projects, index);
 const facts = project.facts ?? [];
+const diagramText = diagramDescription(project);
 ---
 
 <Base title={`${project.name} · Abiodun Seyi`} description={project.summary} current="projects">
@@ -91,10 +92,18 @@ const facts = project.facts ?? [];
             <h2 id="h-arch"><span class="num">{num('architecture')}</span>Architecture</h2>
             <figure class="diagram">
               <div class="diagram-stage">
-                <img src={`${base}/${project.diagramFile}`} alt={`Architecture diagram of ${project.name}: ${project.services.join(', ')}.`} loading="lazy" decoding="async" />
+                <img
+                  src={`${base}/${project.diagramFile}`}
+                  alt={`Architecture diagram of ${project.name}. A text description follows.`}
+                  width={project.diagramSize?.width}
+                  height={project.diagramSize?.height}
+                  class={project.diagramSize ? undefined : 'no-size'}
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <figcaption class="explain">
-                <p>{project.services.join(' · ')}</p>
+                <p>{diagramText}</p>
               </figcaption>
             </figure>
           </section>

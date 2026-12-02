@@ -12,6 +12,7 @@ A project with a valid `portfolio.json` can still be missing from the site. Sinc
 - Set `"status": "Shipped"` only when the project is finished, then the next build picks it up.
 - Optional `code`: `{ "host": "github" | "gitlab", "url": "https://...", "public": true }` says where the code lives for the case study's code button. Leave it out to use the GitHub repo the file came from; `"public": false` hides the button.
 - Optional `decisions[].instead` (10-400 characters): the option not taken and why. With it, the case study shows the decision as "Chose" (`why`) and "Instead of" (`instead`), as in mockup v5; without it, just `why`. Added 2 Dec (CCL-TASK-33); the schema stays v2.
+- Optional `diagram_alt` (40-600 characters): a text description of the diagram, what connects to what and the request or data path. It is shown as the diagram's caption on the case study. Without it, the caption is built from `flow` and `services`. The pipeline also reads the diagram's width and height (SVG width/height or viewBox, PNG, WebP) into `diagramSize`, so the page reserves space and doesn't shift; an SVG with neither gets a 16:9 box. Added 2 Dec after Copilot review of PR #13.
 - A copyable template lives in the project files under `site-portfolio/`.
 
 ## Why

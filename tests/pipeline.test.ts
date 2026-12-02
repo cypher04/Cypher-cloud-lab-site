@@ -121,3 +121,20 @@ test('valid projects that are not Shipped are skipped quietly', async () => {
   assert.equal(diagrams.length, 1);
   assert.ok(!source.calls.some((c) => c.includes('a-building:docs')), 'no diagram fetch for unshipped work');
 });
+
+test('the diagram size is read at pull time so the page can reserve space', async () => {
+  const sized = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"></svg>');
+  const source = fakeSource([repo('cloud_data_plat')], {
+    'cypher04/cloud_data_plat:portfolio.json': json(validFile()),
+    'cypher04/cloud_data_plat:docs/architecture.svg': sized,
+  });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.deepEqual(data.projects[0].diagramSize, { width: 1200, height: 675 });
+
+  const unsized = fakeSource([repo('cloud_data_plat')], {
+    'cypher04/cloud_data_plat:portfolio.json': json(validFile()),
+    'cypher04/cloud_data_plat:docs/architecture.svg': SVG,
+  });
+  const second = await pullPortfolio({ owner: 'cypher04', source: unsized, schema, now });
+  assert.equal('diagramSize' in second.data.projects[0], false);
+});

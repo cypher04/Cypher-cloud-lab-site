@@ -70,3 +70,5 @@
 .diagram { margin: 0; }
 /* The mockup always had four KPIs; facts can be one to three, so the row fits the count. */
 @media (min-width: 900px) { .kpis { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+/* width/height come from the diagram at build time; if they couldn't be read, reserve a 16:9 box. */
+.diagram-stage img.no-size { aspect-ratio: 16 / 9; object-fit: contain; }

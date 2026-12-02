@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { caseStudySections, codeLink, formatGbp, nextProject } from '../src/lib/site/case-study.ts';
+import { caseStudySections, codeLink, diagramDescription, formatGbp, nextProject } from '../src/lib/site/case-study.ts';
 import { validate } from '../src/lib/portfolio/validate.ts';
 import { schema, validFile } from './helpers.ts';
 
@@ -41,4 +41,19 @@ test('decisions take an optional "instead", bounded', () => {
   assert.deepEqual(validate(schema, ok), []);
   const bad = { ...validFile(), decisions: [{ title: 'Azure SQL', why: 'x', instead: 'short' }] };
   assert.match(validate(schema, bad).join('\n'), /instead/);
+});
+
+test('diagram text: diagram_alt first, else the request path and services', () => {
+  const alt = 'The WAF fronts two App Service slots; the app reaches Azure SQL over a private endpoint.';
+  assert.equal(diagramDescription({ diagram_alt: alt, services: ['x'] }), alt);
+  assert.equal(
+    diagramDescription({ flow: ['App Gateway WAF', 'App Service slots'], services: ['Azure SQL', 'Key Vault'] }),
+    'Request path: App Gateway WAF → App Service slots. Services: Azure SQL, Key Vault.',
+  );
+  assert.equal(diagramDescription({ services: ['Azure SQL'] }), 'Services: Azure SQL.');
+});
+
+test('diagram_alt is optional and bounded', () => {
+  assert.deepEqual(validate(schema, { ...validFile(), diagram_alt: 'x'.repeat(60) }), []);
+  assert.match(validate(schema, { ...validFile(), diagram_alt: 'too short' }).join('\n'), /diagram_alt/);
 });
