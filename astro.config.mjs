@@ -7,4 +7,7 @@ export default defineConfig({
   site: 'https://cypher04.github.io',
   base: '/Cypher-cloud-lab-site',
   trailingSlash: 'ignore',
+  // Never inline scripts or assets: the CSP allows script-src 'self' only,
+  // so an inline <script type="module"> would be blocked.
+  vite: { build: { assetsInlineLimit: 0 } },
 });

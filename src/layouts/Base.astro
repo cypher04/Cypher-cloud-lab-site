@@ -1,12 +1,16 @@
 ---
 import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
 interface Props {
   title: string;
   description: string;
+  /** Highlights the matching main nav item. */
+  current?: 'projects';
 }
 
-const { title, description } = Astro.props;
+const { title, description, current } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -24,14 +28,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <link rel="preload" href={`${base}/fonts/inter-latin-wght-normal.woff2`} as="font" type="font/woff2" crossorigin />
+    <script is:inline src={`${base}/theme.js`}></script>
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#0b0d12" />
+    <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbfcfe" media="(prefers-color-scheme: light)" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader current={current} />
     <slot />
+    <SiteFooter />
   </body>
 </html>

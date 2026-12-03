@@ -1,0 +1,54 @@
+---
+// Projects page list card (mockup v5): summary and chips on the left,
+// optional facts on the right.
+import type { PortfolioProject } from '../lib/portfolio/types.ts';
+import { cardTags, deploysWithGitLab, hueFor, projectServiceKeys } from '../lib/site/cards.ts';
+
+interface Props {
+  project: PortfolioProject;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = `${base}/projects/${project.slug}/`;
+const tags = cardTags(project);
+const facts = project.facts ?? [];
+---
+
+<li class={`row-card hue-${hueFor(index)}`} data-services={projectServiceKeys(project)}>
+  <div class="row-main">
+    {project.category && <div class="card-top"><span class="kicker">{project.category}</span></div>}
+    <h2><a href={href}>{project.name}</a></h2>
+    <p>{project.summary}</p>
+    {
+      tags.length > 0 && (
+        <ul class="tags" role="list" aria-label="Technologies">
+          {tags.map((t) => <li>{t}</li>)}
+        </ul>
+      )
+    }
+    {
+      deploysWithGitLab(project) && (
+        <span class="deploy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 13.5 5.5 4l3 8h7l3-8L21 13.5z" /></svg>
+          Deployed with GitLab CI/CD
+        </span>
+      )
+    }
+  </div>
+  {
+    facts.length > 0 && (
+      <div class="side">
+        <dl>
+          {facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )
+  }
+</li>
