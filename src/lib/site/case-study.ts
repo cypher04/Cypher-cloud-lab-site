@@ -1,0 +1,57 @@
+// Pure helpers for the case study page (CCL-TASK-33, mockup v5). Kept free of
+// Astro so they're unit-tested.
+
+import type { CodeLink, PortfolioProject } from '../portfolio/types.ts';
+
+export interface Section {
+  id: string;
+  title: string;
+  /** Two-digit number shown before the heading, e.g. "01". */
+  num: string;
+}
+
+/**
+ * Sections in mockup order. A section only appears when its data exists, so
+ * the page never shows a placeholder ("no pending states", CCL-DEC-43).
+ */
+export function caseStudySections(project: Pick<PortfolioProject, 'cost_monthly_gbp'>): Section[] {
+  const all: { id: string; title: string; show: boolean }[] = [
+    { id: 'problem', title: 'The problem', show: true },
+    { id: 'architecture', title: 'Architecture', show: true },
+    { id: 'decisions', title: 'Key decisions', show: true },
+    { id: 'scale', title: 'Scalability', show: true },
+    { id: 'cost', title: 'Cost', show: typeof project.cost_monthly_gbp === 'number' },
+  ];
+  return all.filter((s) => s.show).map((s, i) => ({ id: s.id, title: s.title, num: String(i + 1).padStart(2, '0') }));
+}
+
+/** The code button: portfolio.json `code`, else the GitHub repo. null hides it. */
+export function codeLink(project: Pick<PortfolioProject, 'code' | 'repo'>): CodeLink | null {
+  if (project.code) return project.code.public ? project.code : null;
+  return { host: 'github', url: project.repo.url, public: true };
+}
+
+/** The project after this one, wrapping round; none when there's only one. */
+export function nextProject<T>(projects: readonly T[], index: number): T | undefined {
+  if (projects.length < 2) return undefined;
+  return projects[(index + 1) % projects.length];
+}
+
+const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+
+export function formatGbp(amount: number): string {
+  return gbp.format(amount);
+}
+
+/**
+ * Text alternative for the architecture diagram: the project's own
+ * `diagram_alt` when given, otherwise the request path (`flow`) and services.
+ * Shown as the figure caption, so everyone gets it, not only screen readers.
+ */
+export function diagramDescription(
+  project: Pick<PortfolioProject, 'diagram_alt' | 'flow' | 'services'>,
+): string {
+  if (project.diagram_alt) return project.diagram_alt;
+  const services = `Services: ${project.services.join(', ')}.`;
+  return project.flow && project.flow.length > 1 ? `Request path: ${project.flow.join(' → ')}. ${services}` : services;
+}

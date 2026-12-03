@@ -6,6 +6,8 @@ export type ProjectStatus = 'Building' | 'In review' | 'Shipped';
 export interface Decision {
   title: string;
   why: string;
+  /** Optional: the option not taken and why (case study "Instead of"). */
+  instead?: string;
 }
 
 /** A short label/value pair beside the Projects list card. */
@@ -36,6 +38,8 @@ export interface PortfolioFile {
   flow?: string[];
   /** Repo-relative path to the architecture diagram. */
   diagram: string;
+  /** Optional text description of the diagram: what connects to what, and the request or data path. */
+  diagram_alt?: string;
   highlights: string[];
   decisions: Decision[];
   scalability: string;
@@ -57,6 +61,8 @@ export interface PortfolioProject extends PortfolioFile {
   };
   /** Site-relative path of the diagram copied in at build time. */
   diagramFile: string;
+  /** Intrinsic size read from the diagram at build time; absent if unreadable. */
+  diagramSize?: { width: number; height: number };
 }
 
 export type SkipReason =
