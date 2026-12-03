@@ -1,16 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/cypher04/Cypher-cloud-lab-site/schema/portfolio.schema.json",
-  "title": "portfolio.json (v1)",
+  "title": "portfolio.json (v2)",
   "description": "Metadata each project repo tagged `portfolio` provides so the site can build its project card and case study.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "slug", "summary", "scenario", "stack", "services", "diagram", "highlights", "decisions", "scalability", "cost_monthly_gbp", "status"],
+  "required": ["name", "slug", "summary", "problem", "stack", "services", "diagram", "highlights", "decisions", "scalability", "cost_monthly_gbp", "status"],
   "properties": {
     "name": { "type": "string", "minLength": 3, "maxLength": 80 },
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "summary": { "type": "string", "minLength": 20, "maxLength": 200, "description": "One sentence: what it does and why." },
-    "scenario": { "type": "string", "minLength": 20, "description": "The fictional client and their problem, labelled as a scenario on the site." },
+    "problem": { "type": "string", "minLength": 20, "maxLength": 600, "description": "The problem the project solves, in 2-3 sentences. No client or company name." },
     "stack": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
     "services": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
     "diagram": { "type": "string", "pattern": "\\.(svg|png|webp)$", "description": "Repo-relative path to the architecture diagram." },
@@ -30,15 +30,17 @@
     },
     "scalability": { "type": "string", "minLength": 20, "description": "How it grows to 10x the expected load." },
     "cost_monthly_gbp": { "type": "number", "minimum": 0, "description": "Infracost estimate for the brief's configuration." },
-    "review": {
+    "code": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["verdict", "date"],
+      "required": ["host", "url", "public"],
+      "description": "Where the code lives, for the case study's code button. Omit to use this GitHub repo. public false hides the button.",
       "properties": {
-        "verdict": { "enum": ["Approved", "Changes requested"] },
-        "date": { "type": "string", "format": "date" }
+        "host": { "enum": ["github", "gitlab"] },
+        "url": { "type": "string", "pattern": "^https://(github\\.com|gitlab\\.com)/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$" },
+        "public": { "type": "boolean" }
       }
     },
-    "status": { "enum": ["Building", "In review", "Shipped"] }
+    "status": { "enum": ["Building", "In review", "Shipped"], "description": "Only Shipped projects appear on the site; the rest are skipped quietly." }
   }
 }

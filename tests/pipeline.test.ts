@@ -30,7 +30,7 @@ test('ignores repos without the portfolio topic and archived repos', async () =>
     {},
   );
   const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
-  assert.deepEqual(data, { generatedAt: now.toISOString(), schemaVersion: 1, projects: [], skipped: [] });
+  assert.deepEqual(data, { generatedAt: now.toISOString(), schemaVersion: 2, projects: [], skipped: [] });
   assert.deepEqual(source.calls, []);
 });
 
@@ -106,4 +106,18 @@ test('a slug too long for a directory name is skipped, not fatal', async () => {
   const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
   assert.equal(data.skipped[0].reason, 'schema-invalid');
   assert.match(data.skipped[0].details.join(), /\/slug: must be at most 100 characters/);
+});
+
+test('valid projects that are not Shipped are skipped quietly', async () => {
+  const source = fakeSource([repo('a-building'), repo('b-review'), repo('c-shipped')], {
+    'cypher04/a-building:portfolio.json': json({ ...validFile(), slug: 'a', status: 'Building' }),
+    'cypher04/b-review:portfolio.json': json({ ...validFile(), slug: 'b', status: 'In review' }),
+    'cypher04/c-shipped:portfolio.json': json({ ...validFile(), slug: 'c' }),
+    'cypher04/c-shipped:docs/architecture.svg': SVG,
+  });
+  const { data, diagrams } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.deepEqual(data.projects.map((p) => p.slug), ['c']);
+  assert.deepEqual(data.skipped, [], 'not reported or logged to RAID');
+  assert.equal(diagrams.length, 1);
+  assert.ok(!source.calls.some((c) => c.includes('a-building:docs')), 'no diagram fetch for unshipped work');
 });

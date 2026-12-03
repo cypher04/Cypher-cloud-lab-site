@@ -1,6 +1,8 @@
 // Build-time pull: list the owner's repos tagged `portfolio`, fetch each
 // portfolio.json and diagram from main, validate, and return typed data.
 // One bad repo is skipped and reported; it never fails the whole build.
+// Only finished work goes public: a valid project that isn't Shipped is
+// skipped quietly (not reported, not logged to RAID).
 
 import type { PortfolioSource } from './github.ts';
 import type { PortfolioData, PortfolioFile, PortfolioProject, SkippedProject } from './types.ts';
@@ -81,6 +83,8 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
       continue;
     }
 
+    if (file.status !== 'Shipped') continue;
+
     if (slugs.has(file.slug)) {
       skip('duplicate-slug', [`Slug "${file.slug}" is already used by another repo`]);
       continue;
@@ -110,7 +114,7 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
   }
 
   return {
-    data: { generatedAt: now.toISOString(), schemaVersion: 1, projects, skipped },
+    data: { generatedAt: now.toISOString(), schemaVersion: 2, projects, skipped },
     diagrams,
   };
 }
