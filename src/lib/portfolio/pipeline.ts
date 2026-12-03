@@ -7,6 +7,7 @@
 import type { PortfolioSource } from './github.ts';
 import type { PortfolioData, PortfolioFile, PortfolioProject, SkippedProject } from './types.ts';
 import { validate, type Schema } from './validate.ts';
+import { imageSize } from './image-size.ts';
 
 export const PORTFOLIO_TOPIC = 'portfolio';
 export const SOURCE_REF = 'main';
@@ -106,10 +107,12 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
     const diagramFile = `portfolio/${file.slug}/architecture.${ext}`;
     slugs.add(file.slug);
     diagrams.push({ slug: file.slug, file: diagramFile, bytes: diagram });
+    const size = imageSize(diagram, ext);
     projects.push({
       ...file,
       repo: { fullName: repo.fullName, url: repo.url, pushedAt: repo.pushedAt },
       diagramFile,
+      ...(size ? { diagramSize: size } : {}),
     });
   }
 

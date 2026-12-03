@@ -1,0 +1,159 @@
+---
+// Case study (CCL-TASK-33), one page per published project, built from the
+// approved mockup v5 (CCL-DEC-43). Everything comes from the project's
+// portfolio.json; a section with no data is left out, never shown as pending.
+import Base from '../../layouts/Base.astro';
+import { projects } from '../../data/portfolio.ts';
+import type { PortfolioProject } from '../../data/portfolio.ts';
+import { caseStudySections, codeLink, diagramDescription, formatGbp, nextProject } from '../../lib/site/case-study.ts';
+import '../../styles/case-study.css';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({ params: { slug: project.slug }, props: { project, index } }));
+}
+
+interface Props {
+  project: PortfolioProject;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sections = caseStudySections(project);
+const num = (id: string) => sections.find((s) => s.id === id)?.num;
+const code = codeLink(project);
+const next = nextProject(projects, index);
+const facts = project.facts ?? [];
+const diagramText = diagramDescription(project);
+---
+
+<Base title={`${project.name} · Abiodun Seyi`} description={project.summary} current="projects">
+  <main id="main">
+    <div class="container">
+      <header class="cs-head">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href={`${base}/projects/`}>Projects</a><span aria-hidden="true">/</span><span aria-current="page">{project.name}</span>
+        </nav>
+        {project.category && <p class="eyebrow">{project.category}</p>}
+        <h1>{project.name}</h1>
+        <p class="lede">{project.summary}</p>
+        {
+          code && (
+            <div class="actions">
+              <a class="button" href={code.url}>
+                {code.host === 'gitlab' ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 13.5 5.5 4l3 8h7l3-8L21 13.5z" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" /></svg>
+                )}
+                View the Terraform
+              </a>
+            </div>
+          )
+        }
+        {
+          facts.length > 0 && (
+            <dl class="kpis">
+              {facts.map((f) => (
+                <div class="kpi">
+                  <dt class="k">{f.label}</dt>
+                  <dd class="v">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+      </header>
+
+      <div class="cs-layout">
+        <nav class="toc" aria-label="On this page">
+          <p>On this page</p>
+          {sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+        </nav>
+
+        <div class="cs-body">
+          <section class="cs-sec" id="problem" aria-labelledby="h-problem">
+            <h2 id="h-problem"><span class="num">{num('problem')}</span>The problem</h2>
+            <p>{project.problem}</p>
+            <div class="brief">
+              <h3>What it does</h3>
+              <ul class="checks" role="list">
+                {project.highlights.map((h) => (
+                  <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section class="cs-sec" id="architecture" aria-labelledby="h-arch">
+            <h2 id="h-arch"><span class="num">{num('architecture')}</span>Architecture</h2>
+            <figure class="diagram">
+              <div class="diagram-stage">
+                <img
+                  src={`${base}/${project.diagramFile}`}
+                  alt={`Architecture diagram of ${project.name}. A text description follows.`}
+                  width={project.diagramSize?.width}
+                  height={project.diagramSize?.height}
+                  class={project.diagramSize ? undefined : 'no-size'}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption class="explain">
+                <p>{diagramText}</p>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section class="cs-sec" id="decisions" aria-labelledby="h-dec">
+            <h2 id="h-dec"><span class="num">{num('decisions')}</span>Key decisions</h2>
+            <div class="decisions">
+              {project.decisions.map((d) => (
+                <article class="decision">
+                  <h3>{d.title}</h3>
+                  {d.instead ? (
+                    <div class="tradeoff">
+                      <div><span>Chose</span><p>{d.why}</p></div>
+                      <div><span>Instead of</span><p>{d.instead}</p></div>
+                    </div>
+                  ) : (
+                    <p>{d.why}</p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section class="cs-sec" id="scale" aria-labelledby="h-scale">
+            <h2 id="h-scale"><span class="num">{num('scale')}</span>Scalability</h2>
+            <p>{project.scalability}</p>
+          </section>
+
+          {
+            typeof project.cost_monthly_gbp === 'number' && (
+              <section class="cs-sec" id="cost" aria-labelledby="h-cost">
+                <h2 id="h-cost"><span class="num">{num('cost')}</span>Cost</h2>
+                <div class="cost-card">
+                  <p>Monthly estimate from Infracost, checked on every change.</p>
+                  <div class="big">{formatGbp(project.cost_monthly_gbp)}<small>a month</small></div>
+                </div>
+              </section>
+            )
+          }
+
+          {
+            next && (
+              <a class="next" href={`${base}/projects/${next.slug}/`}>
+                <span>Next project</span>
+                <b>{next.name} →</b>
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>
