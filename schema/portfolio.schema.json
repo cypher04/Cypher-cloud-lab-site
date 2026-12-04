@@ -5,7 +5,7 @@
   "description": "Metadata each project repo tagged `portfolio` provides so the site can build its project card and case study.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "slug", "summary", "problem", "stack", "services", "diagram", "highlights", "decisions", "scalability", "cost_monthly_gbp", "status"],
+  "required": ["name", "slug", "summary", "problem", "stack", "services", "highlights", "decisions", "scalability", "cost_monthly_gbp", "status"],
   "properties": {
     "name": { "type": "string", "minLength": 3, "maxLength": 80 },
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
@@ -21,7 +21,7 @@
       "maxItems": 4,
       "description": "Optional request or data path shown as a strip on the Home card, e.g. [\"Event Hubs\", \"Data Lake Gen2\", \"Synapse serverless\"]."
     },
-    "diagram": { "type": "string", "pattern": "\\.(svg|png|webp)$", "description": "Repo-relative path to the architecture diagram." },
+    "diagram": { "type": "string", "pattern": "\\.(svg|png|webp)$", "description": "Optional repo-relative path to the architecture diagram. Leave it out if the project has no diagram yet; a path that is set but missing on main still skips the project." },
     "diagram_alt": { "type": "string", "minLength": 40, "maxLength": 600, "description": "Optional text description of the diagram for people who can't see it: what connects to what, and the request or data path. Shown as the diagram's caption." },
     "highlights": { "type": "array", "items": { "type": "string", "maxLength": 120 }, "minItems": 2, "maxItems": 6 },
     "decisions": {

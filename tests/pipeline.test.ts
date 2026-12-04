@@ -138,3 +138,15 @@ test('the diagram size is read at pull time so the page can reserve space', asyn
   const second = await pullPortfolio({ owner: 'cypher04', source: unsized, schema, now });
   assert.equal('diagramSize' in second.data.projects[0], false);
 });
+
+test('a project with no diagram field still goes live, without a diagram', async () => {
+  const { diagram: _omit, ...noDiagram } = validFile() as Record<string, unknown>;
+  const source = fakeSource([repo('ai_assistant')], {
+    'cypher04/ai_assistant:portfolio.json': json(noDiagram),
+  });
+  const { data, diagrams } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.skipped.length, 0);
+  assert.equal(data.projects.length, 1);
+  assert.equal(data.projects[0].diagramFile, undefined);
+  assert.deepEqual(diagrams, []);
+});
