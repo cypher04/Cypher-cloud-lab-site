@@ -94,6 +94,15 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
     const files: Diagram[] = [];
     const project: PortfolioProject = { ...file, repo: { fullName: repo.fullName, url: repo.url, pushedAt: repo.pushedAt } };
 
+    // Optional clickable diagram. Component ids become element ids on the
+    // page, so a repeated id would select two components at once. Like the
+    // monitoring tile, a bad diagram is dropped (the static image or text
+    // shows instead); the project still goes live.
+    if (file.architecture) {
+      const ids = [...(file.architecture.edge ?? []), ...file.architecture.groups.flatMap((g) => g.nodes)].map((n) => n.id);
+      if (new Set(ids).size !== ids.length) delete project.architecture;
+    }
+
     // Optional monitoring screenshot. Unlike the diagram, a bad or missing
     // path only drops the proof tile; the project still goes live.
     if (file.monitoring) {

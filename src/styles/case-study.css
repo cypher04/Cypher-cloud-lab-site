@@ -130,7 +130,7 @@
 /* Proof strip: with all three tiles, the monitoring screenshot gets the wider middle column. */
 @media (min-width: 960px) { .proof:has(> .proof-tile:nth-of-type(3)) { grid-auto-flow: row; grid-template-columns: 1fr 1.3fr 1fr; } }
 .shot { margin: 0; display: grid; gap: var(--space-2); }
-.shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-2); }
+.shot img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-2); }
 .shot figcaption { font-size: var(--text-xs); color: var(--color-text-subtle); }
 
 /* What I'd do differently: native <details>, no JS. */
@@ -182,11 +182,11 @@
 
 /* Review results */
 .results { margin: 0; display: grid; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-1); overflow: hidden; }
-.results .row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-6); border-bottom: 1px solid var(--color-border); font-size: var(--text-sm); }
+.results .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-6); border-bottom: 1px solid var(--color-border); font-size: var(--text-sm); }
 .results .row:last-child { border-bottom: 0; }
-.results code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text); }
+.results code { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text); }
 .results dd { margin: 0; }
-.result { display: inline-flex; align-items: center; gap: var(--space-1); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
+.result { display: inline-flex; align-items: center; gap: var(--space-1); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-muted); text-align: end; overflow-wrap: anywhere; }
 .result.pass { color: var(--color-teal); }
 .result svg { width: 14px; height: 14px; }
 @media (prefers-reduced-motion: reduce) { .node { transition: none; } }
