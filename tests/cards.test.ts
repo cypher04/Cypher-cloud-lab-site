@@ -61,9 +61,9 @@ test('optional card fields are bounded', () => {
   const errors = validate(schema, {
     ...validFile(),
     flow: ['Only one'],
-    facts: [{ label: 'Budget' }, { label: 'a', value: 'b' }, { label: 'a', value: 'b' }, { label: 'a', value: 'b' }],
+    facts: [{ label: 'Budget' }, { label: 'a', value: 'b' }, { label: 'a', value: 'b' }, { label: 'a', value: 'b' }, { label: 'a', value: 'b' }],
   }).join('\n');
   assert.match(errors, /\/flow: must have at least 2 items/);
-  assert.match(errors, /\/facts: must have at most 3 items/);
+  assert.match(errors, /\/facts: must have at most 4 items/);
   assert.match(errors, /\/facts\/0: missing required property "value"/);
 });

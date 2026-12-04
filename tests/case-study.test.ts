@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { budgetPercent, budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../src/lib/site/case-study.ts';
+import { archNodes, archSelected, budgetHeadroom, budgetPercent, budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../src/lib/site/case-study.ts';
 import { validate } from '../src/lib/portfolio/validate.ts';
 import { schema, validFile } from './helpers.ts';
 
@@ -89,4 +89,46 @@ test('decisions take an optional reason; pipeline and budget are optional and bo
 test('updated date and its datetime agree on the London day', () => {
   // 23:30 UTC on 1 July is 00:30 on 2 July in London (BST).
   assert.deepEqual(formatUpdated('2026-07-01T23:30:00Z'), { text: '2 July 2026', datetime: '2026-07-02' });
+});
+
+const node = (id: string, kind: 'edge' | 'app' | 'data' = 'app') => ({
+  id, name: `Node ${id}`, kind, what: 'Does the thing it does.', why: 'Because it has to be there.',
+});
+
+test('full mockup fields validate: architecture, next_time, fact note, monitoring, checks, biggest line', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const file = validFile() as Record<string, any>;
+  file.decisions[0] = { ...file.decisions[0], next_time: 'In production I would run two instances across zones.' };
+  file.facts = [{ label: 'Rollback', value: '< 5 min', note: 'Swap back to the last slot' }];
+  file.architecture = {
+    entry: 'Internet · HTTPS',
+    edge: [{ ...node('agw', 'edge'), icon: 'shield', detail: 'OWASP · Prevention', resource: 'azurerm_application_gateway' }],
+    zone: 'vnet · NSG on every subnet',
+    groups: [{ label: 'App Service plan', note: '⇄ swap after /health passes', nodes: [node('prod'), node('stage')] }, { nodes: [node('sql', 'data')] }],
+    selected: 'prod',
+  };
+  file.monitoring = { image: 'docs/monitoring.png', alt: 'Requests and failures during a slot swap', caption: 'Live swap.' };
+  file.checks = [{ check: 'terraform fmt · validate', result: 'Passed', pass: true }];
+  file.cost_biggest_line = 'Application Gateway WAF v2, £210';
+  assert.deepEqual(validate(schema, file), []);
+  assert.notDeepEqual(validate(schema, { ...file, architecture: { groups: [] } }), []);
+  assert.notDeepEqual(validate(schema, { ...file, architecture: { groups: [{ nodes: [{ ...node('x'), kind: 'other' }] }] } }), []);
+  assert.notDeepEqual(validate(schema, { ...file, architecture: { groups: [{ nodes: [node('Bad Id')] }] } }), []);
+  assert.notDeepEqual(validate(schema, { ...file, monitoring: { image: 'shot.gif', alt: 'Requests and failures during a slot swap' } }), []);
+  assert.notDeepEqual(validate(schema, { ...file, checks: [{ check: 'fmt' }] }), []);
+});
+
+test('architecture: nodes in reading order, selected falls back to the first', () => {
+  const arch = { edge: [node('agw', 'edge')], groups: [{ nodes: [node('prod'), node('stage')] }, { nodes: [node('sql', 'data')] }] };
+  assert.deepEqual(archNodes(arch).map((n) => n.id), ['agw', 'prod', 'stage', 'sql']);
+  assert.equal(archSelected({ ...arch, selected: 'stage' }), 'stage');
+  assert.equal(archSelected({ ...arch, selected: 'missing' }), 'agw');
+});
+
+test('Review results section appears only with checks; headroom only under budget', () => {
+  const ids = caseStudySections({ cost_monthly_gbp: 412, checks: [{ check: 'fmt · validate', result: 'Passed' }] }).map((s) => s.id);
+  assert.deepEqual(ids, ['problem', 'architecture', 'decisions', 'scale', 'review', 'cost']);
+  assert.equal(budgetHeadroom({ cost_monthly_gbp: 341, budget_monthly_gbp: 550 }), 209);
+  assert.equal(budgetHeadroom({ cost_monthly_gbp: 700, budget_monthly_gbp: 550 }), null);
+  assert.equal(budgetHeadroom({ cost_monthly_gbp: 341 }), null);
 });

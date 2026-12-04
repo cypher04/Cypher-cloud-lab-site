@@ -1,7 +1,7 @@
 // Pure helpers for the case study page (CCL-TASK-33, mockup v5). Kept free of
 // Astro so they're unit-tested.
 
-import type { CodeLink, PortfolioProject } from '../portfolio/types.ts';
+import type { ArchNode, Architecture, CodeLink, PortfolioProject } from '../portfolio/types.ts';
 
 export interface Section {
   id: string;
@@ -14,12 +14,13 @@ export interface Section {
  * Sections in mockup order. A section only appears when its data exists, so
  * the page never shows a placeholder ("no pending states", CCL-DEC-43).
  */
-export function caseStudySections(project: Pick<PortfolioProject, 'cost_monthly_gbp'>): Section[] {
+export function caseStudySections(project: Pick<PortfolioProject, 'cost_monthly_gbp'> & Partial<Pick<PortfolioProject, 'checks'>>): Section[] {
   const all: { id: string; title: string; show: boolean }[] = [
     { id: 'problem', title: 'The problem', show: true },
     { id: 'architecture', title: 'Architecture', show: true },
     { id: 'decisions', title: 'Key decisions', show: true },
     { id: 'scale', title: 'Scalability', show: true },
+    { id: 'review', title: 'Review results', show: Boolean(project.checks?.length) },
     { id: 'cost', title: 'Cost', show: typeof project.cost_monthly_gbp === 'number' },
   ];
   return all.filter((s) => s.show).map((s, i) => ({ id: s.id, title: s.title, num: String(i + 1).padStart(2, '0') }));
@@ -86,4 +87,24 @@ export function budgetShare(
 ): number | null {
   const percent = budgetPercent(project);
   return percent === null ? null : Math.min(100, percent);
+}
+
+/** Every component in the diagram, top to bottom, left to right. */
+export function archNodes(arch: Architecture): ArchNode[] {
+  return [...(arch.edge ?? []), ...arch.groups.flatMap((g) => g.nodes)];
+}
+
+/** Id of the component shown first: `selected` when it exists, else the first one. */
+export function archSelected(arch: Architecture): string | undefined {
+  const nodes = archNodes(arch);
+  return nodes.find((n) => n.id === arch.selected)?.id ?? nodes[0]?.id;
+}
+
+/** Budget left over a month, in pounds; null without both numbers or when over budget. */
+export function budgetHeadroom(
+  project: Pick<PortfolioProject, 'cost_monthly_gbp' | 'budget_monthly_gbp'>,
+): number | null {
+  const { cost_monthly_gbp: cost, budget_monthly_gbp: budget } = project;
+  if (typeof cost !== 'number' || typeof budget !== 'number' || cost <= 0 || cost > budget) return null;
+  return budget - cost;
 }

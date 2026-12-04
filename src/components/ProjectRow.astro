@@ -13,7 +13,8 @@ const { project, index } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const href = `${base}/projects/${project.slug}/`;
 const tags = cardTags(project);
-const facts = project.facts ?? [];
+// The case study shows up to 4 headline figures; the list card has room for 3.
+const facts = (project.facts ?? []).slice(0, 3);
 ---
 
 <li class={`row-card hue-${hueFor(index)}`} data-services={projectServiceKeys(project)}>

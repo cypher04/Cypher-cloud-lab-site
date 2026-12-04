@@ -150,3 +150,40 @@ test('a project with no diagram field still goes live, without a diagram', async
   assert.equal(data.projects[0].diagramFile, undefined);
   assert.deepEqual(diagrams, []);
 });
+
+test('monitoring screenshot is copied in; a missing one drops the tile, not the project', async () => {
+  const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 3, 0x20, 0, 0, 1, 0xc2]);
+  const monitoring = { image: 'docs/monitoring.png', alt: 'Requests and failures during a slot swap' };
+  const source = fakeSource([repo('a-shot'), repo('b-noshot')], {
+    'cypher04/a-shot:portfolio.json': json({ ...validFile(), slug: 'a-shot', monitoring }),
+    'cypher04/a-shot:docs/architecture.svg': SVG,
+    'cypher04/a-shot:docs/monitoring.png': PNG,
+    'cypher04/b-noshot:portfolio.json': json({ ...validFile(), slug: 'b-noshot', monitoring }),
+    'cypher04/b-noshot:docs/architecture.svg': SVG,
+  });
+  const { data, diagrams } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.skipped.length, 0);
+  const [a, b] = data.projects;
+  assert.equal(a.monitoringFile, 'portfolio/a-shot/monitoring.png');
+  assert.deepEqual(a.monitoringSize, { width: 800, height: 450 });
+  assert.ok(diagrams.some((d) => d.file === a.monitoringFile));
+  assert.equal(b.monitoring, undefined);
+  assert.equal(b.monitoringFile, undefined);
+});
+
+test('a diagram with a repeated component id is dropped, the project stays', async () => {
+  const node = (id: string) => ({ id, name: 'Azure App Service', kind: 'app', what: 'Serves the app to users.', why: 'Managed identity, no keys.' });
+  const architecture = (ids: string[]) => ({ groups: [{ nodes: ids.map(node) }] });
+  const source = fakeSource([repo('a-dup'), repo('b-ok')], {
+    'cypher04/a-dup:portfolio.json': json({ ...validFile(), slug: 'a-dup', architecture: { ...architecture(['app']), edge: [{ ...node('app'), kind: 'edge' }] } }),
+    'cypher04/a-dup:docs/architecture.svg': SVG,
+    'cypher04/b-ok:portfolio.json': json({ ...validFile(), slug: 'b-ok', architecture: architecture(['web', 'db']) }),
+    'cypher04/b-ok:docs/architecture.svg': SVG,
+  });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  assert.equal(data.skipped.length, 0);
+  const [a, b] = data.projects;
+  assert.equal(a.architecture, undefined);
+  assert.ok(a.diagramFile, 'the static diagram still shows');
+  assert.deepEqual(b.architecture?.groups[0].nodes.map((n) => n.id), ['web', 'db']);
+});

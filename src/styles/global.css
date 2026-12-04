@@ -326,3 +326,12 @@ a:hover { color: var(--color-text); }
 .back-link svg { width: 16px; height: 16px; transition: transform var(--duration-fast) var(--ease-out); }
 .back-link:hover svg { transform: translateX(-3px); }
 @media (prefers-reduced-motion: reduce) { .back-link:hover svg { transform: none; } }
+
+/* About photo (Abiodun, 4 Dec 22:52): above the heading on phones, beside it on wide screens. */
+.about-photo { display: block; width: 112px; }
+.about-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-surface-1); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 10%, transparent), 0 24px 60px -24px color-mix(in srgb, var(--color-accent) 45%, transparent); }
+@media (min-width: 900px) {
+  .about-head:has(.about-photo) { max-width: none; grid-template-columns: minmax(0, 1fr) 280px; column-gap: var(--space-16); }
+  .about-head:has(.about-photo) > * { grid-column: 1; }
+  .about-head > .about-photo { grid-column: 2; grid-row: 1 / span 7; align-self: center; width: 280px; }
+}
