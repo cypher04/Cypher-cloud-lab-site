@@ -21,6 +21,13 @@ if (link && cameFromThisSite()) {
   link.addEventListener('click', (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
+    // history.length also counts forward entries, so there may be nothing to
+    // go back to. If the page is still here shortly after, use the link.
+    let left = false;
+    window.addEventListener('pagehide', () => { left = true; }, { once: true });
     window.history.back();
+    window.setTimeout(() => {
+      if (!left) window.location.assign(link.href);
+    }, 400);
   });
 }
