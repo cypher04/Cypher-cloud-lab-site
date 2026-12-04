@@ -34,7 +34,9 @@
         "properties": {
           "title": { "type": "string" },
           "why": { "type": "string", "description": "What was chosen and why. Shown under \"Chose\" on the case study." },
-          "instead": { "type": "string", "minLength": 10, "maxLength": 400, "description": "Optional: the option not taken and why not. Shown under \"Instead of\"." }
+          "instead": { "type": "string", "minLength": 10, "maxLength": 400, "description": "Optional: the option not taken and why not. Shown under \"Instead of\"." },
+          "reason": { "type": "string", "minLength": 10, "maxLength": 200, "description": "Optional one-line reason, shown as \"Why:\" under Chose / Instead of." },
+          "next_time": { "type": "string", "minLength": 10, "maxLength": 400, "description": "Optional: what you'd do differently next time, or in production. Shown behind \"What I'd do differently\"." }
         }
       }
     },
@@ -63,6 +65,18 @@
         "host": { "enum": ["github", "gitlab"] },
         "url": { "type": "string", "pattern": "^https://(github\\.com|gitlab\\.com)/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$" },
         "public": { "type": "boolean" }
+      }
+    },
+    "budget_monthly_gbp": { "type": "number", "minimum": 1, "description": "Optional design budget a month. With cost_monthly_gbp it draws the cost-against-budget bar in the proof strip." },
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "url", "stages"],
+      "description": "Optional CI/CD pipeline for the proof strip: where it runs and its stages, in order.",
+      "properties": {
+        "host": { "enum": ["gitlab", "github"] },
+        "url": { "type": "string", "pattern": "^https://(github\\.com|gitlab\\.com)/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$" },
+        "stages": { "type": "array", "items": { "type": "string", "minLength": 2, "maxLength": 24 }, "minItems": 2, "maxItems": 8 }
       }
     },
     "status": { "enum": ["Building", "In review", "Shipped"], "description": "Only Shipped projects appear on the site; the rest are skipped quietly." }

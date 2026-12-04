@@ -8,6 +8,17 @@ export interface Decision {
   why: string;
   /** Optional: the option not taken and why (case study "Instead of"). */
   instead?: string;
+  /** Optional one-line reason, shown as "Why:". */
+  reason?: string;
+  /** Optional: what he'd do differently next time, behind a disclosure. */
+  next_time?: string;
+}
+
+/** Optional CI/CD pipeline shown in the case study proof strip. */
+export interface Pipeline {
+  host: 'gitlab' | 'github';
+  url: string;
+  stages: string[];
 }
 
 /** A short label/value pair beside the Projects list card. */
@@ -46,6 +57,10 @@ export interface PortfolioFile {
   cost_monthly_gbp: number;
   /** Optional facts beside the Projects list card (max 3). */
   facts?: Fact[];
+  /** Optional design budget a month; with cost_monthly_gbp it draws the budget bar. */
+  budget_monthly_gbp?: number;
+  /** Optional CI/CD pipeline for the proof strip. */
+  pipeline?: Pipeline;
   /** Where the code lives; absent means this GitHub repo. */
   code?: CodeLink;
   status: ProjectStatus;
