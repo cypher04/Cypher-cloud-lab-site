@@ -10,8 +10,6 @@ export interface Decision {
   instead?: string;
   /** Optional one-line reason, shown as "Why:". */
   reason?: string;
-  /** Optional: what he'd do differently next time, behind a disclosure. */
-  next_time?: string;
 }
 
 /** Optional CI/CD pipeline shown in the case study proof strip. */

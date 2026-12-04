@@ -35,8 +35,7 @@
           "title": { "type": "string" },
           "why": { "type": "string", "description": "What was chosen and why. Shown under \"Chose\" on the case study." },
           "instead": { "type": "string", "minLength": 10, "maxLength": 400, "description": "Optional: the option not taken and why not. Shown under \"Instead of\"." },
-          "reason": { "type": "string", "minLength": 10, "maxLength": 200, "description": "Optional one-line reason, shown as \"Why:\" under Chose / Instead of." },
-          "next_time": { "type": "string", "minLength": 10, "maxLength": 400, "description": "Optional: what you'd do differently next time, or in production. Shown behind \"What I'd do differently\"." }
+          "reason": { "type": "string", "minLength": 10, "maxLength": 200, "description": "Optional one-line reason, shown as \"Why:\" under Chose / Instead of." }
         }
       }
     },

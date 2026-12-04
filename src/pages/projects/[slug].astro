@@ -26,7 +26,8 @@ const next = nextProject(projects, index);
 const facts = project.facts ?? [];
 const diagramText = diagramDescription(project);
 const updated = formatUpdated(project.repo.pushedAt);
-const hasCost = typeof project.cost_monthly_gbp === 'number';
+// Only a real Infracost estimate gets a tile; 0 is the unset default.
+const hasCost = typeof project.cost_monthly_gbp === 'number' && project.cost_monthly_gbp > 0;
 const share = budgetShare(project);
 const pipeline = project.pipeline;
 const showProof = hasCost || Boolean(pipeline);
@@ -170,12 +171,6 @@ const showProof = hasCost || Boolean(pipeline);
                   )}
                   {d.reason && (
                     <p class="why"><b>Why:</b> {d.reason}</p>
-                  )}
-                  {d.next_time && (
-                    <details class="next-time">
-                      <summary>What I'd do differently</summary>
-                      <p>{d.next_time}</p>
-                    </details>
                   )}
                 </article>
               ))}

@@ -57,12 +57,14 @@ export function diagramDescription(
 }
 
 const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
+// en-CA formats as YYYY-MM-DD, so <time datetime> shows the same London day as the text.
+const isoDay = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/London' });
 
 /** "4 December 2026" from an ISO date-time (the repo's last push). null if unreadable. */
 export function formatUpdated(iso: string): { text: string; datetime: string } | null {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return { text: longDate.format(d), datetime: iso.slice(0, 10) };
+  return { text: longDate.format(d), datetime: isoDay.format(d) };
 }
 
 /**
