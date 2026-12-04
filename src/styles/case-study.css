@@ -123,3 +123,70 @@
 .next-go svg { width: 20px; height: 20px; }
 .next:hover .next-go { transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) { .next:hover .next-go { transform: none; } }
+
+/* ---------- Full case study mockup (Abiodun, 4 Dec 22:52: "this design as is") ---------- */
+.cs-head > .back-link { margin-bottom: calc(-1 * var(--space-2)); }
+
+/* Proof strip: with all three tiles, the monitoring screenshot gets the wider middle column. */
+@media (min-width: 960px) { .proof:has(> .proof-tile:nth-of-type(3)) { grid-auto-flow: row; grid-template-columns: 1fr 1.3fr 1fr; } }
+.shot { margin: 0; display: grid; gap: var(--space-2); }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-2); }
+.shot figcaption { font-size: var(--text-xs); color: var(--color-text-subtle); }
+
+/* What I'd do differently: native <details>, no JS. */
+.next-time { border-top: 1px solid var(--color-border); padding-top: var(--space-3); font-size: var(--text-sm); }
+.next-time summary { cursor: pointer; min-height: 24px; display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-accent-strong); font-weight: 500; list-style: none; }
+.next-time summary::-webkit-details-marker { display: none; }
+.next-time summary::before { content: '+'; font-family: var(--font-mono); width: 1ch; }
+.next-time[open] summary::before { content: '–'; }
+.next-time p { margin-top: var(--space-2); color: var(--color-text-muted); }
+
+/* Clickable architecture diagram */
+.diagram-bar .zoom { display: flex; gap: var(--space-1); }
+.diagram-bar .zoom[hidden] { display: none; }
+.zoom .icon-btn { width: 36px; height: 36px; }
+.zoom .icon-btn:disabled { opacity: 0.4; cursor: default; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-xs); color: var(--color-text-muted); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: block; }
+.legend .k-edge { background: var(--color-violet); }
+.legend .k-app { background: var(--color-accent); }
+.legend .k-data { background: var(--color-teal); }
+.arch { display: grid; gap: var(--space-4); min-width: 0; }
+.arch-zone { border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-3); position: relative; background: color-mix(in srgb, var(--color-bg) 60%, transparent); }
+.arch-zone.inner { background: transparent; }
+.arch-zone > .zl { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-subtle); }
+.arch-row { display: grid; gap: var(--space-3); }
+@media (min-width: 900px) {
+  .arch-row.c2, .arch-row.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arch-row.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.node { display: grid; grid-template-columns: 32px 1fr; gap: var(--space-3); align-items: center; text-align: left; width: 100%; min-height: 56px; padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-border-strong); background: var(--color-surface-2); color: var(--color-text); font: inherit; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out); }
+.node:hover { border-color: var(--color-accent); }
+.arch-js .node[aria-pressed='true'] { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.node .ni { width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.node .ni svg { width: 16px; height: 16px; }
+.node.k-edge .ni { background: var(--color-violet-soft); color: var(--color-violet); }
+.node.k-data .ni { background: var(--color-teal-soft); color: var(--color-teal); }
+.node b { display: block; font-size: var(--text-sm); font-weight: 600; }
+.node small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); font-family: var(--font-mono); }
+.arch .link { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-subtle); }
+.arch .link::after { content: ''; height: 1px; flex: 1; max-width: 80px; background: var(--color-border-strong); }
+.swap { display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-accent-strong); gap: var(--space-2); text-align: center; }
+.explain-item { display: grid; gap: var(--space-2); }
+.explain-item + .explain-item { border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
+.arch-js .explain-item:not(.is-on) { display: none; }
+.arch-js .explain-item + .explain-item { border-top: 0; padding-top: 0; }
+.explain .res { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 400; color: var(--color-text-subtle); }
+.hint { font-size: var(--text-xs); color: var(--color-text-subtle); }
+
+/* Review results */
+.results { margin: 0; display: grid; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-1); overflow: hidden; }
+.results .row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-6); border-bottom: 1px solid var(--color-border); font-size: var(--text-sm); }
+.results .row:last-child { border-bottom: 0; }
+.results code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text); }
+.results dd { margin: 0; }
+.result { display: inline-flex; align-items: center; gap: var(--space-1); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
+.result.pass { color: var(--color-teal); }
+.result svg { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: reduce) { .node { transition: none; } }

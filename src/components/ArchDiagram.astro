@@ -1,0 +1,105 @@
+---
+// Clickable architecture diagram (approved case study mockup, 4 Dec 13:03).
+// Built from portfolio.json `architecture`. Without JavaScript every
+// component's "what" and "why" is listed under the diagram; with it, selecting
+// a component shows just that one (src/scripts/arch-diagram.ts).
+import type { ArchIcon, ArchNode, Architecture } from '../lib/portfolio/types.ts';
+import { archSelected } from '../lib/site/case-study.ts';
+
+interface Props {
+  arch: Architecture;
+  name: string;
+}
+
+const { arch, name } = Astro.props;
+const selected = archSelected(arch);
+
+const ICONS: Record<ArchIcon, string> = {
+  shield: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/>',
+  app: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/>',
+  'app-idle': '<rect x="3" y="4" width="18" height="14" rx="2" stroke-dasharray="3 3"/><path d="M8 21h8"/>',
+  database: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  ai: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 12h4"/>',
+  storage: '<rect x="3" y="5" width="18" height="5" rx="1.5"/><rect x="3" y="14" width="18" height="5" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  network: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5.5M12 12l6 5.5"/>',
+  identity: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  user: '<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/>',
+  pipeline: '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h3M14 12h3"/>',
+  function: '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/>',
+};
+const DEFAULT_ICON: Record<ArchNode['kind'], ArchIcon> = { edge: 'shield', app: 'app', data: 'database' };
+const icon = (n: ArchNode) => ICONS[n.icon ?? DEFAULT_ICON[n.kind]];
+const cols = (n: number) => `arch-row c${Math.min(n, 4)}`;
+const all = [...(arch.edge ?? []), ...arch.groups.flatMap((g) => g.nodes)];
+const kinds = new Set(all.map((n) => n.kind));
+---
+
+<figure class="diagram arch-diagram" data-arch>
+  <div class="diagram-bar">
+    <span class="legend">
+      {kinds.has('edge') && <span><i class="k-edge" />Edge</span>}
+      {kinds.has('app') && <span><i class="k-app" />App</span>}
+      {kinds.has('data') && <span><i class="k-data" />Data and ops</span>}
+    </span>
+    <div class="zoom" role="group" aria-label="Diagram zoom" hidden>
+      <button class="icon-btn" type="button" data-zoom="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+      <button class="icon-btn" type="button" data-zoom="1" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+      <button class="icon-btn" type="button" data-zoom="0" aria-label="Reset zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6" /></svg></button>
+    </div>
+  </div>
+  <div class="diagram-stage">
+    <div class="arch" aria-label={`Architecture of ${name}`} role="group">
+      {arch.entry && <div class="link">{arch.entry}</div>}
+      {(arch.edge ?? []).map((n) => (
+        <button class={`node k-${n.kind}`} type="button" aria-pressed={String(n.id === selected)} aria-controls={`arch-${n.id}`} data-n={n.id}>
+          <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icon(n)} /></span>
+          <span><b>{n.name}</b>{n.detail && <small>{n.detail}</small>}</span>
+        </button>
+      ))}
+      <div class="arch-zone">
+        {arch.zone && <span class="zl">{arch.zone}</span>}
+        {arch.groups.map((g) => {
+          const row = (
+            <div class={cols(g.nodes.length)}>
+              {g.nodes.map((n) => (
+                <button class={`node k-${n.kind}`} type="button" aria-pressed={String(n.id === selected)} aria-controls={`arch-${n.id}`} data-n={n.id}>
+                  <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icon(n)} /></span>
+                  <span><b>{n.name}</b>{n.detail && <small>{n.detail}</small>}</span>
+                </button>
+              ))}
+            </div>
+          );
+          return g.label ? (
+            <div class="arch-zone inner">
+              <span class="zl">{g.label}</span>
+              {row}
+              {g.note && <div class="swap">{g.note}</div>}
+            </div>
+          ) : (
+            <>
+              {row}
+              {g.note && <div class="swap">{g.note}</div>}
+            </>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+  <figcaption class="explain" aria-live="polite">
+    {all.map((n) => (
+      <div class={`explain-item${n.id === selected ? ' is-on' : ''}`} id={`arch-${n.id}`} data-for={n.id}>
+        <span class="t">{n.name}{n.resource && <code class="res">{n.resource}</code>}</span>
+        <p>{n.what}</p>
+        <p class="why"><b>Why it's here:</b> {n.why}</p>
+      </div>
+    ))}
+  </figcaption>
+</figure>
+<p class="hint" hidden>On touch screens: tap a component; pinch or use the buttons to zoom. Every control also works with a keyboard.</p>
+
+<script>
+  import '../scripts/arch-diagram.ts';
+</script>

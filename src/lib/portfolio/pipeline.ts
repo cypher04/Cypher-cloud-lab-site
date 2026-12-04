@@ -1,5 +1,5 @@
 // Build-time pull: list the owner's repos tagged `portfolio`, fetch each
-// portfolio.json and diagram from main, validate, and return typed data.
+// portfolio.json, diagram and monitoring screenshot from main, validate, and return typed data.
 // One bad repo is skipped and reported; it never fails the whole build.
 // Only finished work goes public: a valid project that isn't Shipped is
 // skipped quietly (not reported, not logged to RAID).
@@ -91,10 +91,38 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
       continue;
     }
 
+    const files: Diagram[] = [];
+    const project: PortfolioProject = { ...file, repo: { fullName: repo.fullName, url: repo.url, pushedAt: repo.pushedAt } };
+
+    // Optional monitoring screenshot. Unlike the diagram, a bad or missing
+    // path only drops the proof tile; the project still goes live.
+    if (file.monitoring) {
+      const { image } = file.monitoring;
+      let shot: Uint8Array | null = null;
+      if (safeRepoPath(image)) {
+        try {
+          shot = await source.getFile(repo.fullName, image, SOURCE_REF);
+        } catch {
+          shot = null;
+        }
+      }
+      if (shot) {
+        const ext = image.slice(image.lastIndexOf('.') + 1).toLowerCase();
+        const monitoringFile = `portfolio/${file.slug}/monitoring.${ext}`;
+        files.push({ slug: file.slug, file: monitoringFile, bytes: shot });
+        project.monitoringFile = monitoringFile;
+        const size = imageSize(shot, ext);
+        if (size) project.monitoringSize = size;
+      } else {
+        delete project.monitoring;
+      }
+    }
+
     // No diagram yet: the project still gets its case study, without the image.
     if (file.diagram === undefined) {
       slugs.add(file.slug);
-      projects.push({ ...file, repo: { fullName: repo.fullName, url: repo.url, pushedAt: repo.pushedAt } });
+      diagrams.push(...files);
+      projects.push(project);
       continue;
     }
 
@@ -113,14 +141,9 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
     const ext = file.diagram.slice(file.diagram.lastIndexOf('.') + 1).toLowerCase();
     const diagramFile = `portfolio/${file.slug}/architecture.${ext}`;
     slugs.add(file.slug);
-    diagrams.push({ slug: file.slug, file: diagramFile, bytes: diagram });
+    diagrams.push(...files, { slug: file.slug, file: diagramFile, bytes: diagram });
     const size = imageSize(diagram, ext);
-    projects.push({
-      ...file,
-      repo: { fullName: repo.fullName, url: repo.url, pushedAt: repo.pushedAt },
-      diagramFile,
-      ...(size ? { diagramSize: size } : {}),
-    });
+    projects.push({ ...project, diagramFile, ...(size ? { diagramSize: size } : {}) });
   }
 
   return {

@@ -10,6 +10,61 @@ export interface Decision {
   instead?: string;
   /** Optional one-line reason, shown as "Why:". */
   reason?: string;
+  /** Optional lesson, shown in a "What I'd do differently" disclosure. */
+  next_time?: string;
+}
+
+/** One component in the clickable architecture diagram. */
+export interface ArchNode {
+  id: string;
+  name: string;
+  /** Short line under the name. */
+  detail?: string;
+  /** Legend colour: edge (violet), app (blue), data and ops (teal). */
+  kind: 'edge' | 'app' | 'data';
+  icon?: ArchIcon;
+  /** Optional Terraform resource type, shown when selected. */
+  resource?: string;
+  /** What it does. */
+  what: string;
+  /** Why it's here. */
+  why: string;
+}
+
+export type ArchIcon =
+  | 'shield' | 'app' | 'app-idle' | 'database' | 'key' | 'pulse' | 'search'
+  | 'ai' | 'storage' | 'network' | 'identity' | 'user' | 'pipeline' | 'function';
+
+export interface ArchGroup {
+  /** Draws the group as its own dashed box with this label. */
+  label?: string;
+  /** Line under the group, e.g. "swap after /health passes". */
+  note?: string;
+  nodes: ArchNode[];
+}
+
+/** Optional clickable architecture diagram (replaces the static image). */
+export interface Architecture {
+  entry?: string;
+  edge?: ArchNode[];
+  zone?: string;
+  groups: ArchGroup[];
+  /** Id of the component shown first; default the first one. */
+  selected?: string;
+}
+
+/** Optional monitoring screenshot for the proof strip. */
+export interface Monitoring {
+  image: string;
+  alt: string;
+  caption?: string;
+}
+
+/** One row of Review results. */
+export interface ReviewResult {
+  check: string;
+  result: string;
+  pass?: boolean;
 }
 
 /** Optional CI/CD pipeline shown in the case study proof strip. */
@@ -23,6 +78,8 @@ export interface Pipeline {
 export interface Fact {
   label: string;
   value: string;
+  /** Optional sub-line under the figure on the case study. */
+  note?: string;
 }
 
 export interface CodeLink {
@@ -49,16 +106,24 @@ export interface PortfolioFile {
   diagram?: string;
   /** Optional text description of the diagram: what connects to what, and the request or data path. */
   diagram_alt?: string;
+  /** Optional clickable architecture diagram. */
+  architecture?: Architecture;
   highlights: string[];
   decisions: Decision[];
   scalability: string;
   cost_monthly_gbp: number;
-  /** Optional facts beside the Projects list card (max 3). */
+  /** Optional facts: case study headline figures (max 4); the Projects list card shows the first 3. */
   facts?: Fact[];
   /** Optional design budget a month; with cost_monthly_gbp it draws the budget bar. */
   budget_monthly_gbp?: number;
   /** Optional CI/CD pipeline for the proof strip. */
   pipeline?: Pipeline;
+  /** Optional monitoring screenshot for the proof strip. */
+  monitoring?: Monitoring;
+  /** Optional Review results. */
+  checks?: ReviewResult[];
+  /** Optional biggest line in the Infracost breakdown. */
+  cost_biggest_line?: string;
   /** Where the code lives; absent means this GitHub repo. */
   code?: CodeLink;
   status: ProjectStatus;
@@ -76,6 +141,10 @@ export interface PortfolioProject extends PortfolioFile {
   diagramFile?: string;
   /** Intrinsic size read from the diagram at build time; absent if unreadable. */
   diagramSize?: { width: number; height: number };
+  /** Site-relative path of the monitoring screenshot copied in at build time. */
+  monitoringFile?: string;
+  /** Intrinsic size of the monitoring screenshot, when readable. */
+  monitoringSize?: { width: number; height: number };
 }
 
 export type SkipReason =
