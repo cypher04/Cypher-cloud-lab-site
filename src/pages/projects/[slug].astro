@@ -51,6 +51,17 @@ const showProof = hasCost || Boolean(pipeline);
             </p>
           )
         }
+        {/* Stack row (Abiodun, 4 Dec 17:00): tools and Azure services from portfolio.json. */}
+        <dl class="stack-row">
+          <div>
+            <dt>Built with</dt>
+            <dd><ul class="tags" role="list">{project.stack.map((t) => <li>{t}</li>)}</ul></dd>
+          </div>
+          <div>
+            <dt>Azure services</dt>
+            <dd><ul class="tags tags-service" role="list">{project.services.map((t) => <li>{t}</li>)}</ul></dd>
+          </div>
+        </dl>
         {
           code && (
             <div class="actions">

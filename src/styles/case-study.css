@@ -105,3 +105,12 @@
   .js-reveal .reveal.is-pending { opacity: 1; transform: none; }
   .proof-tile:hover { transform: none; }
 }
+
+/* Stack row in the case study header (Abiodun, 4 Dec): tools, then Azure services. */
+.stack-row { display: grid; gap: var(--space-3); margin: 0; }
+.stack-row > div { display: grid; gap: var(--space-2); }
+@media (min-width: 720px) { .stack-row > div { grid-template-columns: 9rem 1fr; align-items: baseline; } }
+.stack-row dt { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-subtle); }
+.stack-row dd { margin: 0; }
+.stack-row .tags li { color: var(--color-text); }
+.stack-row .tags-service li { border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border)); background: var(--color-accent-soft); }
