@@ -209,7 +209,10 @@ a:hover { color: var(--color-text); }
 
 /* ---------- v4: rotating hero word (Abiodun 30 Nov) ---------- */
 .rotator { display: inline-grid; vertical-align: top; }
-.rotator > span { grid-area: 1 / 1; opacity: 0; background: linear-gradient(90deg, var(--color-accent-strong), var(--color-violet) 60%, var(--color-teal)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.08em; animation: rotate-word 17.5s ease-in-out infinite; will-change: transform, opacity; }
+.rotator > span { grid-area: 1 / 1; opacity: 0; background: linear-gradient(90deg, var(--color-accent-strong), var(--color-violet) 60%, var(--color-teal)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.08em; }
+/* Rotation only runs once hero-motion.ts adds .is-live, so the pause button is always there while it moves. Without JavaScript the first word stays still. */
+.rotator:not(.is-live) > span:first-child { opacity: 1; }
+.rotator.is-live > span { animation: rotate-word 17.5s ease-in-out infinite; will-change: transform, opacity; }
 .rotator > span:nth-child(2) { animation-delay: 3.5s; }
 .rotator > span:nth-child(3) { animation-delay: 7s; }
 .rotator > span:nth-child(4) { animation-delay: 10.5s; }
@@ -217,9 +220,23 @@ a:hover { color: var(--color-text); }
 @keyframes rotate-word { 0% { opacity: 0; transform: translateY(0.15em); } 3%, 16% { opacity: 1; transform: none; } 19%, 100% { opacity: 0; transform: translateY(-0.15em); } }
 .hero h1 .muted { background: none; color: var(--color-text-muted); }
 @media (prefers-reduced-motion: reduce) {
-  .rotator > span { animation: none; }
+  .rotator.is-live > span { animation: none; }
   .rotator > span:first-child { opacity: 1; }
 }
+
+/* v6: pause control for the rotating hero word (CCL-DEC-44, WCAG 2.2.2) */
+.hero-title { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+/* Paused shows one whole word, never a mid-fade (blank) frame. */
+.rotator.is-live.is-paused > span { animation: none; opacity: 0; }
+.rotator.is-live.is-paused > span.is-current { opacity: 1; }
+.motion-btn { flex: none; margin-top: 0.35rem; width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 999px; border: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-surface) 70%, transparent); color: var(--color-text-muted); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
+.motion-btn:hover, .motion-btn[aria-pressed='true'] { border-color: var(--color-border-strong); color: var(--color-text); }
+.motion-btn:focus-visible { border-radius: 999px; }
+.motion-btn svg { width: 14px; height: 14px; }
+.motion-btn .i-play { display: none; }
+.motion-btn[aria-pressed='true'] .i-pause { display: none; }
+.motion-btn[aria-pressed='true'] .i-play { display: block; }
+@media (prefers-reduced-motion: reduce) { .motion-btn { display: none; } }
 
 /* v5: shorter cards and the GitLab CI/CD deploy line */
 .card .one-liner { font-size: var(--text-sm); }
