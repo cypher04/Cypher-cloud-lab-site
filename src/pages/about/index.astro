@@ -3,6 +3,7 @@
 // Content comes from the Master CV via src/data/profile.ts.
 // The "Download CV (PDF)" button shows only when public/cv/abiodun-seyi-cv.pdf
 // is in the repo, so the page never links to a missing file.
+import BackLink from '../../components/BackLink.astro';
 import { existsSync } from 'node:fs';
 import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
@@ -22,6 +23,7 @@ const hasCv = existsSync(new URL(`../../../public/${CV_FILE}`, import.meta.url))
   <main id="main">
     <div class="container">
       <section class="page-head about-head" aria-labelledby="about-title">
+        <BackLink />
         <p class="eyebrow">About</p>
         <h1 id="about-title">Eight years in IT infrastructure. <span class="grad">Now building Azure platforms as code.</span></h1>
         <p>I'm Abiodun Seyi, an Azure Cloud Infrastructure Engineer in London. I design and automate secure, resilient Azure environments: landing zones, private-endpoint data platforms and zero-downtime release pipelines, with a focus on security and reliability for the business.</p>
