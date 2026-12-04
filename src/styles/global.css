@@ -67,7 +67,11 @@ a:hover { color: var(--color-text); }
 
 /* ---------- Home hero ---------- */
 .hero { padding-block: var(--space-16) var(--space-12); display: grid; gap: var(--space-12); position: relative; }
-.hero::before { content: ''; position: absolute; inset: -64px 0 auto; height: 520px; pointer-events: none; background: var(--glow-hero); z-index: -1; }
+/* The glow sits on a full-width band, not the container, so it fills the
+   viewport edge to edge (Abiodun, 4 Dec: it looked boxed on wide screens).
+   The mask fades its bottom so it never ends in a hard line. */
+.hero-band { position: relative; isolation: isolate; }
+.hero-band::before { content: ''; position: absolute; inset: -64px 0 auto; height: 640px; pointer-events: none; background: var(--glow-hero); z-index: -1; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
 .hero-copy { display: grid; gap: var(--space-6); align-content: start; }
 .hero h1 { font-size: clamp(2.25rem, 1.4rem + 4vw, 3.75rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.05; max-width: 16ch; }
 .hero h1 .muted { color: var(--color-text-muted); }
