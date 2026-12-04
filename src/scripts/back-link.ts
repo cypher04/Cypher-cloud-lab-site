@@ -7,7 +7,11 @@ const link = document.querySelector<HTMLAnchorElement>('a[data-back]');
 function cameFromThisSite(): boolean {
   if (!document.referrer || window.history.length < 2) return false;
   try {
-    return new URL(document.referrer).origin === window.location.origin;
+    const from = new URL(document.referrer);
+    // Same origin is not enough on GitHub Pages: other sites share it, so the
+    // previous page must also sit under this site's base path.
+    const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+    return from.origin === window.location.origin && (from.pathname + '/').startsWith(base);
   } catch {
     return false;
   }
