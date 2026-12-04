@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../src/lib/site/case-study.ts';
+import { budgetPercent, budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../src/lib/site/case-study.ts';
 import { validate } from '../src/lib/portfolio/validate.ts';
 import { schema, validFile } from './helpers.ts';
 
@@ -66,6 +66,9 @@ test('updated date reads as a UK date from the last push', () => {
 test('budget bar: whole percent, capped at 100, none without both numbers', () => {
   assert.equal(budgetShare({ cost_monthly_gbp: 341, budget_monthly_gbp: 550 }), 62);
   assert.equal(budgetShare({ cost_monthly_gbp: 700, budget_monthly_gbp: 550 }), 100);
+  // The label keeps the real figure when the estimate is over budget.
+  assert.equal(budgetPercent({ cost_monthly_gbp: 700, budget_monthly_gbp: 550 }), 127);
+  assert.equal(budgetPercent({ cost_monthly_gbp: 341 }), null);
   assert.equal(budgetShare({ cost_monthly_gbp: 341 }), null);
   assert.equal(budgetShare({ cost_monthly_gbp: null as unknown as number, budget_monthly_gbp: 550 }), null);
 });

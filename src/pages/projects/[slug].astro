@@ -6,7 +6,7 @@ import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
 import { projects } from '../../data/portfolio.ts';
 import type { PortfolioProject } from '../../data/portfolio.ts';
-import { budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../../lib/site/case-study.ts';
+import { budgetPercent, budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../../lib/site/case-study.ts';
 import '../../styles/case-study.css';
 
 export function getStaticPaths() {
@@ -30,6 +30,7 @@ const updated = formatUpdated(project.repo.pushedAt);
 // Only a real Infracost estimate gets a tile; 0 is the unset default.
 const hasCost = typeof project.cost_monthly_gbp === 'number' && project.cost_monthly_gbp > 0;
 const share = budgetShare(project);
+const percent = budgetPercent(project);
 const pipeline = project.pipeline;
 const showProof = hasCost || Boolean(pipeline);
 ---
@@ -109,7 +110,7 @@ const showProof = hasCost || Boolean(pipeline);
                     <small>{typeof project.budget_monthly_gbp === 'number' ? `a month, of a ${formatGbp(project.budget_monthly_gbp)} budget` : 'a month'}</small>
                   </p>
                   {share !== null && (
-                    <div class="meter" role="img" aria-label={`${share}% of the monthly budget`}>
+                    <div class="meter" role="img" aria-label={`${percent}% of the monthly budget`}>
                       <i style={`width:${share}%`} />
                     </div>
                   )}
