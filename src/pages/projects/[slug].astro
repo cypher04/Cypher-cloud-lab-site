@@ -6,7 +6,7 @@ import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
 import { projects } from '../../data/portfolio.ts';
 import type { PortfolioProject } from '../../data/portfolio.ts';
-import { caseStudySections, codeLink, diagramDescription, formatGbp, nextProject } from '../../lib/site/case-study.ts';
+import { budgetPercent, budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../../lib/site/case-study.ts';
 import '../../styles/case-study.css';
 
 export function getStaticPaths() {
@@ -26,6 +26,13 @@ const code = codeLink(project);
 const next = nextProject(projects, index);
 const facts = project.facts ?? [];
 const diagramText = diagramDescription(project);
+const updated = formatUpdated(project.repo.pushedAt);
+// Only a real Infracost estimate gets a tile; 0 is the unset default.
+const hasCost = typeof project.cost_monthly_gbp === 'number' && project.cost_monthly_gbp > 0;
+const share = budgetShare(project);
+const percent = budgetPercent(project);
+const pipeline = project.pipeline;
+const showProof = hasCost || Boolean(pipeline);
 ---
 
 <Base title={`${project.name} · Abiodun Seyi`} description={project.summary} current="projects">
@@ -38,6 +45,14 @@ const diagramText = diagramDescription(project);
         {project.category && <p class="eyebrow">{project.category}</p>}
         <h1>{project.name}</h1>
         <p class="lede">{project.summary}</p>
+        {
+          updated && (
+            <p class="updated">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              Updated <time datetime={updated.datetime}>{updated.text}</time>
+            </p>
+          )
+        }
         {/* Stack row (Abiodun, 4 Dec 17:00): tools and Azure services from portfolio.json. */}
         <dl class="stack-row">
           <div>
@@ -83,6 +98,39 @@ const diagramText = diagramDescription(project);
             </dl>
           )
         }
+        {
+          showProof && (
+            <section class="proof reveal" aria-labelledby="h-proof">
+              <h2 id="h-proof" class="visually-hidden">Proof</h2>
+              {hasCost && (
+                <article class="proof-tile hue-teal">
+                  <p class="kicker">Monthly cost · Infracost</p>
+                  <p class="proof-big">
+                    {formatGbp(project.cost_monthly_gbp)}
+                    <small>{typeof project.budget_monthly_gbp === 'number' ? `a month, of a ${formatGbp(project.budget_monthly_gbp)} budget` : 'a month'}</small>
+                  </p>
+                  {share !== null && (
+                    <div class="meter" role="img" aria-label={`${percent}% of the monthly budget`}>
+                      <i style={`width:${share}%`} />
+                    </div>
+                  )}
+                  <p class="proof-note">Estimated on every change in the pipeline. <a class="inline-link" href="#cost">See the cost</a></p>
+                </article>
+              )}
+              {pipeline && (
+                <article class="proof-tile hue-blue">
+                  <p class="kicker">Pipeline · {pipeline.host === 'gitlab' ? 'GitLab CI/CD' : 'GitHub Actions'}</p>
+                  <ol class="stages" aria-label="Pipeline stages, in order">
+                    {pipeline.stages.map((st) => (
+                      <li><span class="dot" aria-hidden="true" />{st}</li>
+                    ))}
+                  </ol>
+                  <p class="proof-note"><a class="inline-link" href={pipeline.url}>See the pipeline</a></p>
+                </article>
+              )}
+            </section>
+          )
+        }
       </header>
 
       <div class="cs-layout">
@@ -92,7 +140,7 @@ const diagramText = diagramDescription(project);
         </nav>
 
         <div class="cs-body">
-          <section class="cs-sec" id="problem" aria-labelledby="h-problem">
+          <section class="cs-sec reveal" id="problem" aria-labelledby="h-problem">
             <h2 id="h-problem"><span class="num">{num('problem')}</span>The problem</h2>
             <p>{project.problem}</p>
             <div class="brief">
@@ -108,7 +156,7 @@ const diagramText = diagramDescription(project);
             </div>
           </section>
 
-          <section class="cs-sec" id="architecture" aria-labelledby="h-arch">
+          <section class="cs-sec reveal" id="architecture" aria-labelledby="h-arch">
             <h2 id="h-arch"><span class="num">{num('architecture')}</span>Architecture</h2>
             {project.diagramFile ? (
             <figure class="diagram">
@@ -132,7 +180,7 @@ const diagramText = diagramDescription(project);
             )}
           </section>
 
-          <section class="cs-sec" id="decisions" aria-labelledby="h-dec">
+          <section class="cs-sec reveal" id="decisions" aria-labelledby="h-dec">
             <h2 id="h-dec"><span class="num">{num('decisions')}</span>Key decisions</h2>
             <div class="decisions">
               {project.decisions.map((d) => (
@@ -146,19 +194,22 @@ const diagramText = diagramDescription(project);
                   ) : (
                     <p>{d.why}</p>
                   )}
+                  {d.reason && (
+                    <p class="why"><b>Why:</b> {d.reason}</p>
+                  )}
                 </article>
               ))}
             </div>
           </section>
 
-          <section class="cs-sec" id="scale" aria-labelledby="h-scale">
+          <section class="cs-sec reveal" id="scale" aria-labelledby="h-scale">
             <h2 id="h-scale"><span class="num">{num('scale')}</span>Scalability</h2>
             <p>{project.scalability}</p>
           </section>
 
           {
             typeof project.cost_monthly_gbp === 'number' && (
-              <section class="cs-sec" id="cost" aria-labelledby="h-cost">
+              <section class="cs-sec reveal" id="cost" aria-labelledby="h-cost">
                 <h2 id="h-cost"><span class="num">{num('cost')}</span>Cost</h2>
                 <div class="cost-card">
                   <p>Monthly estimate from Infracost, checked on every change.</p>
@@ -182,3 +233,7 @@ const diagramText = diagramDescription(project);
     </div>
   </main>
 </Base>
+
+<script>
+  import '../../scripts/case-study.ts';
+</script>

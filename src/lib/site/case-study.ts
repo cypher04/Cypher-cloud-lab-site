@@ -71,10 +71,19 @@ export function formatUpdated(iso: string): { text: string; datetime: string } |
  * Share of the monthly budget the Infracost estimate uses, as a whole percent
  * (0-100, capped). null when either number is missing, so no bar is drawn.
  */
-export function budgetShare(
+/** Cost as a whole percent of the budget, uncapped (for the label); null without both. */
+export function budgetPercent(
   project: Pick<PortfolioProject, 'cost_monthly_gbp' | 'budget_monthly_gbp'>,
 ): number | null {
   const { cost_monthly_gbp: cost, budget_monthly_gbp: budget } = project;
   if (typeof cost !== 'number' || typeof budget !== 'number' || budget <= 0) return null;
-  return Math.min(100, Math.max(0, Math.round((cost / budget) * 100)));
+  return Math.max(0, Math.round((cost / budget) * 100));
+}
+
+/** The same percent capped at 100, for the bar's width. */
+export function budgetShare(
+  project: Pick<PortfolioProject, 'cost_monthly_gbp' | 'budget_monthly_gbp'>,
+): number | null {
+  const percent = budgetPercent(project);
+  return percent === null ? null : Math.min(100, percent);
 }
