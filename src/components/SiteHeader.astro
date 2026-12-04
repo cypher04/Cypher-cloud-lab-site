@@ -1,7 +1,7 @@
 ---
 interface Props {
   /** Which main nav item is the current page. */
-  current?: 'projects' | 'about' | 'contact';
+  current?: 'home' | 'projects' | 'about' | 'contact';
 }
 
 const { current } = Astro.props;
@@ -13,6 +13,7 @@ const home = `${base}/`;
   <div class="container">
     <a class="wordmark" href={home}><span class="mark" aria-hidden="true">AS</span>Abiodun Seyi</a>
     <nav class="nav" aria-label="Main" id="main-nav">
+      <a href={home} aria-current={current === 'home' ? 'page' : undefined}>Home</a>
       <a href={`${base}/projects/`} aria-current={current === 'projects' ? 'page' : undefined}>Projects</a>
       <a href={`${base}/about/`} aria-current={current === 'about' ? 'page' : undefined}>About</a>
       <a href={`${base}/contact/`} aria-current={current === 'contact' ? 'page' : undefined}>Contact</a>
