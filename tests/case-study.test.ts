@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { caseStudySections, codeLink, diagramDescription, formatGbp, nextProject } from '../src/lib/site/case-study.ts';
+import { budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../src/lib/site/case-study.ts';
 import { validate } from '../src/lib/portfolio/validate.ts';
 import { schema, validFile } from './helpers.ts';
 
@@ -56,4 +56,34 @@ test('diagram text: diagram_alt first, else the request path and services', () =
 test('diagram_alt is optional and bounded', () => {
   assert.deepEqual(validate(schema, { ...validFile(), diagram_alt: 'x'.repeat(60) }), []);
   assert.match(validate(schema, { ...validFile(), diagram_alt: 'too short' }).join('\n'), /diagram_alt/);
+});
+
+test('updated date reads as a UK date from the last push', () => {
+  assert.deepEqual(formatUpdated('2026-12-04T13:10:00Z'), { text: '4 December 2026', datetime: '2026-12-04' });
+  assert.equal(formatUpdated('not a date'), null);
+});
+
+test('budget bar: whole percent, capped at 100, none without both numbers', () => {
+  assert.equal(budgetShare({ cost_monthly_gbp: 341, budget_monthly_gbp: 550 }), 62);
+  assert.equal(budgetShare({ cost_monthly_gbp: 700, budget_monthly_gbp: 550 }), 100);
+  assert.equal(budgetShare({ cost_monthly_gbp: 341 }), null);
+  assert.equal(budgetShare({ cost_monthly_gbp: null as unknown as number, budget_monthly_gbp: 550 }), null);
+});
+
+test('decisions take an optional reason; pipeline and budget are optional and bounded', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const file = validFile() as Record<string, any>;
+  file.decisions[0] = { ...file.decisions[0], reason: 'The budget is a hard limit.' };
+  file.budget_monthly_gbp = 550;
+  file.pipeline = { host: 'gitlab', url: 'https://gitlab.com/cypher04/azure_ai_assistant', stages: ['validate', 'plan', 'apply'] };
+  assert.deepEqual(validate(schema, file), []);
+  assert.notDeepEqual(validate(schema, { ...file, pipeline: { ...file.pipeline, stages: ['only'] } }), []);
+  assert.notDeepEqual(validate(schema, { ...file, pipeline: { ...file.pipeline, url: 'http://example.com/x' } }), []);
+  assert.notDeepEqual(validate(schema, { ...file, budget_monthly_gbp: 0 }), []);
+  assert.notDeepEqual(validate(schema, { ...file, decisions: [{ ...file.decisions[0], reason: 'short' }] }), []);
+});
+
+test('updated date and its datetime agree on the London day', () => {
+  // 23:30 UTC on 1 July is 00:30 on 2 July in London (BST).
+  assert.deepEqual(formatUpdated('2026-07-01T23:30:00Z'), { text: '2 July 2026', datetime: '2026-07-02' });
 });

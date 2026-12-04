@@ -55,3 +55,26 @@ export function diagramDescription(
   const services = `Services: ${project.services.join(', ')}.`;
   return project.flow && project.flow.length > 1 ? `Request path: ${project.flow.join(' → ')}. ${services}` : services;
 }
+
+const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
+// en-CA formats as YYYY-MM-DD, so <time datetime> shows the same London day as the text.
+const isoDay = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/London' });
+
+/** "4 December 2026" from an ISO date-time (the repo's last push). null if unreadable. */
+export function formatUpdated(iso: string): { text: string; datetime: string } | null {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return { text: longDate.format(d), datetime: isoDay.format(d) };
+}
+
+/**
+ * Share of the monthly budget the Infracost estimate uses, as a whole percent
+ * (0-100, capped). null when either number is missing, so no bar is drawn.
+ */
+export function budgetShare(
+  project: Pick<PortfolioProject, 'cost_monthly_gbp' | 'budget_monthly_gbp'>,
+): number | null {
+  const { cost_monthly_gbp: cost, budget_monthly_gbp: budget } = project;
+  if (typeof cost !== 'number' || typeof budget !== 'number' || budget <= 0) return null;
+  return Math.min(100, Math.max(0, Math.round((cost / budget) * 100)));
+}
