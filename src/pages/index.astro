@@ -22,10 +22,16 @@ const featured = projects.slice(0, 3);
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="eyebrow">Azure Cloud Infrastructure Engineer · London</p>
-          <h1 id="hero-title">
-            <span class="visually-hidden">Secure, resilient, scalable, private, zero-downtime Azure platforms, built in Terraform.</span>
-            <span aria-hidden="true"><span class="rotator">{words.map((w) => <span>{w}</span>)}</span><br />Azure platforms, <span class="muted">built in Terraform.</span></span>
-          </h1>
+          <div class="hero-title">
+            <h1 id="hero-title">
+              <span class="visually-hidden">Secure, resilient, scalable, private, zero-downtime Azure platforms, built in Terraform.</span>
+              <span aria-hidden="true"><span class="rotator">{words.map((w) => <span>{w}</span>)}</span><br />Azure platforms, <span class="muted">built in Terraform.</span></span>
+            </h1>
+            <button class="motion-btn" type="button" aria-pressed="false" aria-label="Pause headline animation" hidden>
+              <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"></rect><rect x="13.5" y="5" width="3.5" height="14" rx="1"></rect></svg>
+              <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"></path></svg>
+            </button>
+          </div>
           <p class="lede">
             I'm Abiodun Seyi. I design and automate Azure environments: landing zones, private-endpoint data platforms and
             zero-downtime release pipelines, with 8 years of Microsoft and IT infrastructure behind them.
@@ -162,3 +168,7 @@ const featured = projects.slice(0, 3);
     </section>
   </main>
 </Base>
+
+<script>
+  import '../scripts/hero-motion.ts';
+</script>
