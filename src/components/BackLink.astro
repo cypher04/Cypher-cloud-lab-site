@@ -1,0 +1,15 @@
+---
+// "Back" link at the top of Projects, About and Contact (Abiodun, 4 Dec 19:13).
+// Without JS it goes to Home. src/scripts/back-link.ts makes it go back one
+// page instead when the visitor came from another page on this site.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<a class="back-link" href={`${base}/`} data-back>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+  Back
+</a>
+
+<script>
+  import '../scripts/back-link.ts';
+</script>

@@ -2,6 +2,7 @@
 // Contact (CCL-TASK-33), built from the approved v7 mockup (CCL-DEC-45).
 // No form: the site is static and the CSP allows no third-party scripts.
 // LinkedIn card added at Abiodun's request (4 Dec); no phone number by design.
+import BackLink from '../../components/BackLink.astro';
 import Base from '../../layouts/Base.astro';
 import { CONTACT } from '../../data/profile.ts';
 
@@ -16,6 +17,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <main id="main">
     <div class="container">
       <section class="page-head contact-head" aria-labelledby="contact-page-title">
+        <BackLink />
         <p class="eyebrow">Contact</p>
         <h1 id="contact-page-title">Hiring for Azure infrastructure? <span class="grad">Let's talk.</span></h1>
         <p>I'm open to Azure cloud and platform engineering roles in London. Email is the quickest way to reach me.</p>

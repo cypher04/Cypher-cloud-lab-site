@@ -3,6 +3,7 @@
 // approved mockup v5 (CCL-DEC-43). Everything comes from the project's
 // portfolio.json; a section with no data is left out, never shown as pending.
 import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
 import { projects } from '../../data/portfolio.ts';
 import type { PortfolioProject } from '../../data/portfolio.ts';
 import { caseStudySections, codeLink, diagramDescription, formatGbp, nextProject } from '../../lib/site/case-study.ts';
@@ -49,16 +50,24 @@ const diagramText = diagramDescription(project);
           </div>
         </dl>
         {
-          code && (
+          (code || next) && (
             <div class="actions">
-              <a class="button" href={code.url}>
-                {code.host === 'gitlab' ? (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 13.5 5.5 4l3 8h7l3-8L21 13.5z" /></svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" /></svg>
-                )}
-                View the Terraform
-              </a>
+              {code && (
+                <a class="button" href={code.url}>
+                  {code.host === 'gitlab' ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 13.5 5.5 4l3 8h7l3-8L21 13.5z" /></svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" /></svg>
+                  )}
+                  View the Terraform
+                </a>
+              )}
+              {next && (
+                <a class="button button-primary" href={`${base}/projects/${next.slug}/`} aria-label={`Next project: ${next.name}`}>
+                  Next project
+                  <Arrow />
+                </a>
+              )}
             </div>
           )
         }
@@ -163,7 +172,8 @@ const diagramText = diagramDescription(project);
             next && (
               <a class="next" href={`${base}/projects/${next.slug}/`}>
                 <span>Next project</span>
-                <b>{next.name} →</b>
+                <b>{next.name}</b>
+                <i class="next-go" aria-hidden="true"><Arrow /></i>
               </a>
             )
           }

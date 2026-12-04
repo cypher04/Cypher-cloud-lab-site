@@ -81,3 +81,12 @@
 .stack-row dd { margin: 0; }
 .stack-row .tags li { color: var(--color-text); }
 .stack-row .tags-service li { border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border)); background: var(--color-accent-soft); }
+
+/* Next project (Abiodun, 4 Dec 19:13): a primary button in the header, and the
+   end-of-page card made easier to spot with an accent edge and arrow button. */
+.next { grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-4); border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); background: var(--color-accent-soft); }
+.next span, .next b { grid-column: 1; }
+.next-go { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); transition: transform var(--duration-fast) var(--ease-out); }
+.next-go svg { width: 20px; height: 20px; }
+.next:hover .next-go { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .next:hover .next-go { transform: none; } }

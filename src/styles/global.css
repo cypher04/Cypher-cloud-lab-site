@@ -319,3 +319,10 @@ a:hover { color: var(--color-text); }
 .timeline .points li::before { content: none; }
 .timeline .points { gap: var(--space-1); }
 @media (max-width: 479px) { .contact-main { padding: var(--space-6); } }
+
+/* Back link on Projects, About and Contact (Abiodun, 4 Dec 19:13). */
+.back-link { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding-inline: var(--space-3) var(--space-4); margin-inline-start: calc(-1 * var(--space-3)); border-radius: var(--radius-md); color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; text-decoration: none; transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
+.back-link:hover { color: var(--color-text); background: var(--color-surface-1); }
+.back-link svg { width: 16px; height: 16px; transition: transform var(--duration-fast) var(--ease-out); }
+.back-link:hover svg { transform: translateX(-3px); }
+@media (prefers-reduced-motion: reduce) { .back-link:hover svg { transform: none; } }
