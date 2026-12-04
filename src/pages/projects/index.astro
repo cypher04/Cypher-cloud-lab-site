@@ -3,6 +3,7 @@
 // Filter chips come from the services the published projects use, so a chip
 // never leads to an empty list. With no projects, the list and filters are
 // replaced by a link to the code on GitHub. One chip is still useful: All is the other choice.
+import BackLink from '../../components/BackLink.astro';
 import Base from '../../layouts/Base.astro';
 import ProjectRow from '../../components/ProjectRow.astro';
 import { projects } from '../../data/portfolio.ts';
@@ -21,6 +22,7 @@ const noun = projects.length === 1 ? 'project' : 'projects';
   <main id="main">
     <div class="container">
       <section class="page-head" aria-labelledby="page-title">
+        <BackLink />
         <p class="eyebrow">Projects</p>
         <h1 id="page-title">Azure projects, built and checked like production</h1>
         <p>
