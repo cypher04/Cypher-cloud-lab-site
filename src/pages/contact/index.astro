@@ -1,0 +1,83 @@
+---
+// Contact (CCL-TASK-33), built from the approved v7 mockup (CCL-DEC-45).
+// No form: the site is static and the CSP allows no third-party scripts.
+// LinkedIn card added at Abiodun's request (4 Dec); no phone number by design.
+import Base from '../../layouts/Base.astro';
+import { CONTACT } from '../../data/profile.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base
+  title="Contact · Abiodun Seyi, Azure Cloud Infrastructure Engineer"
+  description="Hiring for Azure infrastructure? Email Abiodun Seyi, Azure Cloud Infrastructure Engineer in London, open to Azure cloud and platform engineering roles."
+  current="contact"
+>
+  <main id="main">
+    <div class="container">
+      <section class="page-head contact-head" aria-labelledby="contact-page-title">
+        <p class="eyebrow">Contact</p>
+        <h1 id="contact-page-title">Hiring for Azure infrastructure? <span class="grad">Let's talk.</span></h1>
+        <p>I'm open to Azure cloud and platform engineering roles in London. Email is the quickest way to reach me.</p>
+      </section>
+
+      <div class="contact-grid">
+        <section class="contact-main" aria-labelledby="email-title">
+          <span class="kicker" id="email-title">Email</span>
+          <p class="address">{CONTACT.email}</p>
+          <div class="actions">
+            <a class="button button-primary" href={`mailto:${CONTACT.email}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg> Email me</a>
+            <button class="button copy-btn" type="button" data-copy={CONTACT.email} hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg> <span class="copy-label">Copy address</span></button>
+            <span class="copy-status" role="status"></span>
+          </div>
+          <div class="helpful">
+            <h2>Helpful to include</h2>
+            <ul class="points">
+              <li>The role, the team and where it sits in the business</li>
+              <li>Location and how often the team is in the office</li>
+              <li>The Azure services and tools the team uses today</li>
+            </ul>
+          </div>
+        </section>
+
+        <ul class="contact-side" role="list">
+          <li class="contact-card hue-violet">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg></span>
+            <div>
+              <h2>GitHub</h2>
+              <p>Terraform for every project, with its checks and history.</p>
+            </div>
+            <a class="inline-link" href={CONTACT.github}>{CONTACT.githubLabel}</a>
+          </li>
+          <li class="contact-card hue-blue">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"></path></svg></span>
+            <div>
+              <h2>LinkedIn</h2>
+              <p>Career history and recommendations.</p>
+            </div>
+            <a class="inline-link" href={CONTACT.linkedin}>{CONTACT.linkedinLabel}</a>
+          </li>
+          <li class="contact-card hue-teal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+            <div>
+              <h2>Based in London</h2>
+              <p>{CONTACT.location}.</p>
+            </div>
+          </li>
+          <li class="contact-card hue-blue">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"></path><path d="M8 9h8M8 13h5"></path></svg></span>
+            <div>
+              <h2>Background</h2>
+              <p>Experience, skills and certifications on one page.</p>
+            </div>
+            <a class="inline-link" href={`${base}/about/`}>About me</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/copy-email.ts';
+</script>
