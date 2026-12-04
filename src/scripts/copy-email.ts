@@ -10,20 +10,25 @@ if (copyBtn && label && status && navigator.clipboard) {
   const text = copyBtn.dataset.copy ?? '';
   let timer: number | undefined;
   copyBtn.hidden = false;
+  const reset = () => {
+    label.textContent = 'Copy address';
+    copyBtn.classList.remove('is-copied');
+  };
   copyBtn.addEventListener('click', async () => {
+    window.clearTimeout(timer);
     try {
       await navigator.clipboard.writeText(text);
       label.textContent = 'Copied';
       copyBtn.classList.add('is-copied');
       status.textContent = 'Email address copied';
     } catch {
+      // A failed retry must not keep the earlier "Copied" label.
+      reset();
       status.textContent = 'Copy failed. The address is shown above.';
       return;
     }
-    window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      label.textContent = 'Copy address';
-      copyBtn.classList.remove('is-copied');
+      reset();
       status.textContent = '';
     }, 2000);
   });
