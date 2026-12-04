@@ -73,7 +73,7 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
 
     const errors = validate(schema, parsed);
     const file = parsed as PortfolioFile;
-    if (errors.length === 0 && !safeRepoPath(file.diagram)) {
+    if (errors.length === 0 && file.diagram !== undefined && !safeRepoPath(file.diagram)) {
       errors.push(`/diagram: must be a relative path inside the repo`);
     }
     if (errors.length === 0 && file.slug.length > MAX_SLUG_LENGTH) {
@@ -88,6 +88,13 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
 
     if (slugs.has(file.slug)) {
       skip('duplicate-slug', [`Slug "${file.slug}" is already used by another repo`]);
+      continue;
+    }
+
+    // No diagram yet: the project still gets its case study, without the image.
+    if (file.diagram === undefined) {
+      slugs.add(file.slug);
+      projects.push({ ...file, repo: { fullName: repo.fullName, url: repo.url, pushedAt: repo.pushedAt } });
       continue;
     }
 

@@ -45,8 +45,8 @@ export interface PortfolioFile {
   services: string[];
   /** Optional request or data path for the Home card's flow strip (2-4 steps). */
   flow?: string[];
-  /** Repo-relative path to the architecture diagram. */
-  diagram: string;
+  /** Optional repo-relative path to the architecture diagram; leave out if there is none yet. */
+  diagram?: string;
   /** Optional text description of the diagram: what connects to what, and the request or data path. */
   diagram_alt?: string;
   highlights: string[];
@@ -72,8 +72,8 @@ export interface PortfolioProject extends PortfolioFile {
     /** Last push to the repo, ISO date-time. */
     pushedAt: string;
   };
-  /** Site-relative path of the diagram copied in at build time. */
-  diagramFile: string;
+  /** Site-relative path of the diagram copied in at build time; absent when the project has none. */
+  diagramFile?: string;
   /** Intrinsic size read from the diagram at build time; absent if unreadable. */
   diagramSize?: { width: number; height: number };
 }

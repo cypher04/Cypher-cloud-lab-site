@@ -16,6 +16,7 @@ A project with a valid `portfolio.json` can still be missing from the site. Sinc
 - Optional `decisions[].reason` (10-200 characters): one line shown as "Why:" under Chose / Instead of. Added 4 Dec (CCL-TASK-42).
 - Optional `budget_monthly_gbp` (1 or more): with `cost_monthly_gbp` it draws the cost-against-budget bar in the case study proof strip. Optional `pipeline`: `{ "host": "gitlab" | "github", "url": "https://gitlab.com/...", "stages": ["validate", "plan", ...] }` (2-8 stages, in order) for the pipeline tile. A proof tile with no data isn't drawn, and the cost tile needs `cost_monthly_gbp` above 0 (0 is treated as no estimate yet). Added 4 Dec (CCL-TASK-42/43).
 - The case study's "Updated" date is the repo's last push (`repo.pushedAt`); there's nothing to set.
+- `diagram` is optional (4 Dec, CCL-TASK-49). Leave the field out if the project has no diagram yet: the case study still goes live and Architecture shows the text description (`diagram_alt`, or `flow` and `services`). If `diagram` is set but the file isn't on `main`, the project is still skipped (`missing-diagram`), so a typo doesn't silently drop the image.
 - A copyable template lives in the project files under `site-portfolio/`.
 
 ## Why

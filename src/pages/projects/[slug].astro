@@ -137,6 +137,7 @@ const showProof = hasCost || Boolean(pipeline);
 
           <section class="cs-sec reveal" id="architecture" aria-labelledby="h-arch">
             <h2 id="h-arch"><span class="num">{num('architecture')}</span>Architecture</h2>
+            {project.diagramFile ? (
             <figure class="diagram">
               <div class="diagram-stage">
                 <img
@@ -153,6 +154,9 @@ const showProof = hasCost || Boolean(pipeline);
                 <p>{diagramText}</p>
               </figcaption>
             </figure>
+            ) : (
+              <p>{diagramText}</p>
+            )}
           </section>
 
           <section class="cs-sec reveal" id="decisions" aria-labelledby="h-dec">
