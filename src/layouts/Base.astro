@@ -7,7 +7,7 @@ interface Props {
   title: string;
   description: string;
   /** Highlights the matching main nav item. */
-  current?: 'projects';
+  current?: 'projects' | 'about' | 'contact';
 }
 
 const { title, description, current } = Astro.props;
