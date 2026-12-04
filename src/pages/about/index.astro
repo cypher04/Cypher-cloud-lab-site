@@ -1,0 +1,144 @@
+---
+// About / CV (CCL-TASK-33), built from the approved v7 mockup (CCL-DEC-45).
+// Content comes from the Master CV via src/data/profile.ts.
+// The "Download CV (PDF)" button shows only when public/cv/abiodun-seyi-cv.pdf
+// is in the repo, so the page never links to a missing file.
+import { existsSync } from 'node:fs';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import { CONTACT, EXPERIENCE, SKILLS, CERTIFICATIONS, EDUCATION } from '../../data/profile.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const contact = `${base}/contact/`;
+const CV_FILE = 'cv/abiodun-seyi-cv.pdf';
+const hasCv = existsSync(new URL(`../../../public/${CV_FILE}`, import.meta.url));
+---
+
+<Base
+  title="About · Abiodun Seyi, Azure Cloud Infrastructure Engineer"
+  description="Eight years in IT infrastructure, now building Azure platforms as code. Experience, skills and certifications of Abiodun Seyi, Azure Cloud Infrastructure Engineer in London."
+  current="about"
+>
+  <main id="main">
+    <div class="container">
+      <section class="page-head about-head" aria-labelledby="about-title">
+        <p class="eyebrow">About</p>
+        <h1 id="about-title">Eight years in IT infrastructure. <span class="grad">Now building Azure platforms as code.</span></h1>
+        <p>I'm Abiodun Seyi, an Azure Cloud Infrastructure Engineer in London. I design and automate secure, resilient Azure environments: landing zones, private-endpoint data platforms and zero-downtime release pipelines, with a focus on security and reliability for the business.</p>
+        <div class="meta-row">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg> {CONTACT.location}</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg> Microsoft Certified: Azure Fundamentals</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg> <a href={CONTACT.github}>{CONTACT.githubLabel}</a></span>
+        </div>
+        <div class="actions">
+          <a class="button button-primary" href={contact}>Get in touch <Arrow /></a>
+          {hasCv && <a class="button" href={`${base}/${CV_FILE}`} download>Download CV (PDF)</a>}
+        </div>
+      </section>
+    </div>
+
+    <section class="section divider" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">How I work</p>
+          <h2 id="how-title">The same standards on every project</h2>
+        </div>
+        <ul class="areas" role="list">
+          <li class="area hue-blue">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"></path></svg></span>
+            <h3>Everything as code</h3>
+            <p>Infrastructure lives in Terraform and ships through GitLab CI/CD, so every environment can be rebuilt, reviewed and rolled back.</p>
+          </li>
+          <li class="area hue-teal">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></span>
+            <h3>Private by default</h3>
+            <p>Private endpoints, managed identities and Key Vault first. Public access is the exception, and it has to earn its place.</p>
+          </li>
+          <li class="area hue-violet">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7l8-4z"></path></svg></span>
+            <h3>Checked on every change</h3>
+            <p>fmt, validate, tflint, checkov and tests on each change, with the cost checked against the budget before anything is applied.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section divider" id="experience" aria-labelledby="exp-title">
+      <div class="container about-grid">
+        <div class="section-head sticky-head">
+          <p class="eyebrow">Experience</p>
+          <h2 id="exp-title">From IT support to cloud infrastructure</h2>
+          <p>Hands-on with Microsoft infrastructure since 2016, and with Azure as code since 2024.</p>
+        </div>
+        <ol class="timeline timeline-full">
+          {EXPERIENCE.map((role) => (
+            <li>
+              <span class="when">{role.when}</span>
+              <h3>{role.title}</h3>
+              {role.points ? (
+                <ul class="points">{role.points.map((p) => <li>{p}</li>)}</ul>
+              ) : (
+                <p>{role.summary} <a class="inline-link" href={`${base}/projects/`}>See the projects</a></p>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section divider" aria-labelledby="skills-title">
+      <div class="container about-grid">
+        <div class="section-head sticky-head">
+          <p class="eyebrow">Skills</p>
+          <h2 id="skills-title">Tools I use</h2>
+        </div>
+        <dl class="skill-groups">
+          {SKILLS.map((s) => (
+            <div>
+              <dt>{s.group}</dt>
+              <dd><ul class="tags" role="list">{s.items.map((i) => <li>{i}</li>)}</ul></dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="section divider" aria-labelledby="certs-title">
+      <div class="container split">
+        <div>
+          <div class="section-head">
+            <p class="eyebrow">Certifications</p>
+            <h2 id="certs-title">Certifications</h2>
+          </div>
+          <ul class="certs" role="list" aria-labelledby="certs-title">
+            {CERTIFICATIONS.map((c) => <li>{c.name} <span class="note">{c.note}</span></li>)}
+          </ul>
+        </div>
+        <div>
+          <div class="section-head">
+            <p class="eyebrow">Education</p>
+            <h2 id="edu-title">Education</h2>
+          </div>
+          <ul class="certs" role="list" aria-labelledby="edu-title">
+            {EDUCATION.map((e) => <li>{e.name} <span class="note">{e.note}</span></li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-cta" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="cta">
+          <div class="cta-copy">
+            <h2 id="contact-title">Hiring for Azure infrastructure?</h2>
+            <p>Open to Azure cloud and platform engineering roles in London.</p>
+          </div>
+          <div class="actions">
+            <a class="button button-primary" href={contact}>Get in touch</a>
+            <a class="button" href={CONTACT.github}>GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

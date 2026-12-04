@@ -6,6 +6,8 @@
       "url": [
         "http://localhost:4321/Cypher-cloud-lab-site/",
         "http://localhost:4321/Cypher-cloud-lab-site/projects/",
+        "http://localhost:4321/Cypher-cloud-lab-site/about/",
+        "http://localhost:4321/Cypher-cloud-lab-site/contact/",
         "http://localhost:4321/Cypher-cloud-lab-site/404.html"
       ],
       "numberOfRuns": 3,
