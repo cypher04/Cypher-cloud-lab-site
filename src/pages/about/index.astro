@@ -24,6 +24,11 @@ const hasCv = existsSync(new URL(`../../../public/${CV_FILE}`, import.meta.url))
     <div class="container">
       <section class="page-head about-head" aria-labelledby="about-title">
         <BackLink />
+        {/* Abiodun's photo (sent 4 Dec 22:52). EXIF removed; WebP with a JPEG fallback. */}
+        <picture class="about-photo">
+          <source srcset={`${base}/images/abiodun-seyi.webp`} type="image/webp" />
+          <img src={`${base}/images/abiodun-seyi.jpg`} alt="Abiodun Seyi" width="576" height="576" decoding="async" fetchpriority="high" />
+        </picture>
         <p class="eyebrow">About</p>
         <h1 id="about-title">Eight years in IT infrastructure. <span class="grad">Now building Azure platforms as code.</span></h1>
         <p>I'm Abiodun Seyi, an Azure Cloud Infrastructure Engineer in London. I design and automate secure, resilient Azure environments: landing zones, private-endpoint data platforms and zero-downtime release pipelines, with a focus on security and reliability for the business.</p>

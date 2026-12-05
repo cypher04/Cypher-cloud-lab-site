@@ -23,6 +23,61 @@
     },
     "diagram": { "type": "string", "pattern": "\\.(svg|png|webp)$", "description": "Optional repo-relative path to the architecture diagram. Leave it out if the project has no diagram yet; a path that is set but missing on main still skips the project." },
     "diagram_alt": { "type": "string", "minLength": 40, "maxLength": 600, "description": "Optional text description of the diagram for people who can't see it: what connects to what, and the request or data path. Shown as the diagram's caption." },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groups"],
+      "description": "Optional clickable architecture diagram; replaces the static diagram image on the case study. Top to bottom: entry line, edge components, then the network zone and its groups.",
+      "properties": {
+        "entry": { "type": "string", "maxLength": 40, "description": "Label on the line into the diagram, e.g. \"Internet · HTTPS\"." },
+        "edge": { "type": "array", "maxItems": 3, "description": "Components outside the network zone, e.g. the WAF.", "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "kind", "what", "why"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9-]{1,24}$" },
+                "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+                "detail": { "type": "string", "maxLength": 48, "description": "Short line under the name, e.g. \"OWASP · Prevention · autoscale 1–5\"." },
+                "kind": { "enum": ["edge", "app", "data"], "description": "Legend colour: edge (violet), app (blue), data and ops (teal)." },
+                "icon": { "enum": ["shield", "app", "app-idle", "database", "key", "pulse", "search", "ai", "storage", "network", "identity", "user", "pipeline", "function"] },
+                "resource": { "type": "string", "maxLength": 48, "description": "Optional Terraform resource type, shown beside the name when selected." },
+                "what": { "type": "string", "minLength": 10, "maxLength": 300, "description": "What it does, shown when the component is selected." },
+                "why": { "type": "string", "minLength": 10, "maxLength": 300, "description": "Why it's here, shown when the component is selected." }
+              }
+            } },
+        "zone": { "type": "string", "maxLength": 48, "description": "Label of the network zone, e.g. \"vnet · NSG on every subnet\"." },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nodes"],
+            "properties": {
+              "label": { "type": "string", "maxLength": 48, "description": "Optional: draws the group as its own dashed box with this label." },
+              "note": { "type": "string", "maxLength": 60, "description": "Optional line under the group, e.g. \"⇄ swap after /health passes\"." },
+              "nodes": { "type": "array", "minItems": 1, "maxItems": 4, "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "name", "kind", "what", "why"],
+                  "properties": {
+                    "id": { "type": "string", "pattern": "^[a-z0-9-]{1,24}$" },
+                    "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+                    "detail": { "type": "string", "maxLength": 48, "description": "Short line under the name, e.g. \"OWASP · Prevention · autoscale 1–5\"." },
+                    "kind": { "enum": ["edge", "app", "data"], "description": "Legend colour: edge (violet), app (blue), data and ops (teal)." },
+                    "icon": { "enum": ["shield", "app", "app-idle", "database", "key", "pulse", "search", "ai", "storage", "network", "identity", "user", "pipeline", "function"] },
+                    "resource": { "type": "string", "maxLength": 48, "description": "Optional Terraform resource type, shown beside the name when selected." },
+                    "what": { "type": "string", "minLength": 10, "maxLength": 300, "description": "What it does, shown when the component is selected." },
+                    "why": { "type": "string", "minLength": 10, "maxLength": 300, "description": "Why it's here, shown when the component is selected." }
+                  }
+                } }
+            }
+          }
+        },
+        "selected": { "type": "string", "pattern": "^[a-z0-9-]{1,24}$", "description": "Optional id of the component shown first; default is the first one." }
+      }
+    },
     "highlights": { "type": "array", "items": { "type": "string", "maxLength": 120 }, "minItems": 2, "maxItems": 6 },
     "decisions": {
       "type": "array",
@@ -35,7 +90,8 @@
           "title": { "type": "string" },
           "why": { "type": "string", "description": "What was chosen and why. Shown under \"Chose\" on the case study." },
           "instead": { "type": "string", "minLength": 10, "maxLength": 400, "description": "Optional: the option not taken and why not. Shown under \"Instead of\"." },
-          "reason": { "type": "string", "minLength": 10, "maxLength": 200, "description": "Optional one-line reason, shown as \"Why:\" under Chose / Instead of." }
+          "reason": { "type": "string", "minLength": 10, "maxLength": 200, "description": "Optional one-line reason, shown as \"Why:\" under Chose / Instead of." },
+          "next_time": { "type": "string", "minLength": 10, "maxLength": 400, "description": "Optional lesson, shown in a \"What I'd do differently\" disclosure under the decision." }
         }
       }
     },
@@ -43,15 +99,16 @@
     "cost_monthly_gbp": { "type": "number", "minimum": 0, "description": "Infracost estimate for the brief's configuration." },
     "facts": {
       "type": "array",
-      "maxItems": 3,
-      "description": "Optional short label/value pairs beside the Projects list card, e.g. { \"label\": \"Rollback\", \"value\": \"Under five minutes\" }.",
+      "maxItems": 4,
+      "description": "Optional short label/value pairs: the headline figures on the case study (up to 4) and beside the Projects list card (first 3), e.g. { \"label\": \"Rollback\", \"value\": \"Under five minutes\", \"note\": \"Swap back to the last slot\" }.",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["label", "value"],
         "properties": {
           "label": { "type": "string", "minLength": 1, "maxLength": 20 },
-          "value": { "type": "string", "minLength": 1, "maxLength": 48 }
+          "value": { "type": "string", "minLength": 1, "maxLength": 48 },
+          "note": { "type": "string", "minLength": 1, "maxLength": 48, "description": "Optional sub-line under the figure on the case study." }
         }
       }
     },
@@ -78,6 +135,34 @@
         "stages": { "type": "array", "items": { "type": "string", "minLength": 2, "maxLength": 24 }, "minItems": 2, "maxItems": 8 }
       }
     },
+    "monitoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image", "alt"],
+      "description": "Optional monitoring screenshot for the proof strip. A path that is missing on main drops the tile, not the project.",
+      "properties": {
+        "image": { "type": "string", "pattern": "\\.(png|webp|jpg|jpeg)$", "description": "Repo-relative path of the screenshot." },
+        "alt": { "type": "string", "minLength": 20, "maxLength": 300 },
+        "caption": { "type": "string", "maxLength": 140 }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "description": "Optional Review results: each check the pipeline runs and its result.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check", "result"],
+        "properties": {
+          "check": { "type": "string", "minLength": 3, "maxLength": 60 },
+          "result": { "type": "string", "minLength": 2, "maxLength": 40, "description": "e.g. \"Passed\" or \"0 failed requests\"." },
+          "pass": { "type": "boolean", "description": "true draws the result as a pass." }
+        }
+      }
+    },
+    "cost_biggest_line": { "type": "string", "minLength": 3, "maxLength": 60, "description": "Optional biggest line in the Infracost breakdown, e.g. \"Application Gateway WAF v2, £210\"." },
     "status": { "enum": ["Building", "In review", "Shipped"], "description": "Only Shipped projects appear on the site; the rest are skipped quietly." }
   }
 }
