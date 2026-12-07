@@ -51,6 +51,8 @@ jobs:
           # Optional: skipped projects are logged as Issues in the RAID log.
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_RAID_DATA_SOURCE_ID: ${{ vars.NOTION_RAID_DATA_SOURCE_ID }}
+          # GoatCounter site code (repo variable). Unset = no analytics script.
+          PUBLIC_GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

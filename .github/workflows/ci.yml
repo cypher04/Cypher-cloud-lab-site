@@ -23,6 +23,8 @@ jobs:
         env:
           PORTFOLIO_GITHUB_TOKEN: ${{ secrets.PORTFOLIO_GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
+          # GoatCounter site code (repo variable). Unset = no analytics script.
+          PUBLIC_GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
       # Mobile Lighthouse on the built site. Fails below Performance 95,
       # Accessibility 98, Best Practices 100, SEO 100, or over the LCP/CLS/TBT
       # and 100 KB script budgets (see lighthouserc.json).

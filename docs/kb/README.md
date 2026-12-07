@@ -37,3 +37,4 @@ Where Sam and Nia record what they learn building this site, so the same problem
 - [Running TypeScript tests with Node 22](notes/node-typescript-tests.md) · `ci`, `pipeline`
 - [Astro inlines small scripts, which the CSP blocks](notes/astro-scripts-and-csp.md) · `astro`, `csp`, `fonts`
 - [Testing the portfolio pull from an agent sandbox](notes/sandbox-github-api.md) · `pipeline`, `ci`
+- [GoatCounter analytics and the CSP](notes/goatcounter-analytics.md) · `analytics`, `csp`, `ci`
