@@ -154,3 +154,8 @@ test('reference layout fields validate: flows, inspector rows, services box', ()
   assert.notDeepEqual(validate(schema, { ...file, architecture: { ...file.architecture, flows: [{ from: 'web', to: 'search' }] } }), []);
   assert.notDeepEqual(validate(schema, { ...file, architecture: { ...file.architecture, flows: [] } }), []);
 });
+
+test('cost section is hidden when no cost figure is set (0)', () => {
+  const ids = caseStudySections({ cost_monthly_gbp: 0 }).map((s) => s.id);
+  assert.ok(!ids.includes('cost'));
+});
