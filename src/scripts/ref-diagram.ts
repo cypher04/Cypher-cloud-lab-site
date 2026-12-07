@@ -166,6 +166,8 @@ for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
       const hitsText = (x: number, y: number) => textRects.some((r) => x + 16 > r.l && x - 16 < r.r && y + 16 > r.t && y - 16 < r.b);
       const spots: Pt[] = [];
       const along = (mid: Pt, vertical: boolean, room: number) => {
+        // Too short to hold a marker clear of the icons at its ends: skip it.
+        if (room < 0) return;
         const ds = [0];
         for (let d = 10; d < room; d += 10) ds.push(d, -d);
         if (room > 0) ds.push(room, -room);
