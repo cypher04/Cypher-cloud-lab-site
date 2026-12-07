@@ -121,7 +121,7 @@ const nextHref = next ? `${base}/projects/${next.slug}/` : `${base}/projects/`;
                       <i style={`width:${share}%`} />
                     </div>
                   )}
-                  <p class="proof-note">Estimated on every change in the pipeline. <a class="inline-link" href="#cost">See the cost</a></p>
+                  <p class="proof-note">Infracost estimate, before usage-based charges. <a class="inline-link" href="#cost">See the cost</a></p>
                 </article>
               )}
               {monitoring && (
@@ -266,7 +266,7 @@ const nextHref = next ? `${base}/projects/${next.slug}/` : `${base}/projects/`;
               <section class="cs-sec reveal" id="cost" aria-labelledby="h-cost">
                 <h2 id="h-cost"><span class="num">{num('cost')}</span>Cost</h2>
                 <div class="cost-card">
-                  <p>{typeof project.budget_monthly_gbp === 'number' ? 'Monthly estimate from Infracost, checked against the design budget on every change.' : 'Monthly estimate from Infracost, checked on every change.'}</p>
+                  <p>{typeof project.budget_monthly_gbp === 'number' ? 'Monthly estimate from Infracost, before usage-based charges, against the design budget.' : 'Monthly estimate from Infracost, before usage-based charges.'}</p>
                   <div class="big">
                     {formatGbp(project.cost_monthly_gbp)}
                     <small>{typeof project.budget_monthly_gbp === 'number' ? `a month, against a ${formatGbp(project.budget_monthly_gbp)} budget` : 'a month'}</small>
