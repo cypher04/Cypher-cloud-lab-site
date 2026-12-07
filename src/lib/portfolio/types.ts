@@ -29,17 +29,35 @@ export interface ArchNode {
   what: string;
   /** Why it's here. */
   why: string;
+  /** Inspector rows (reference layout): SKU or tier, network path, identity, monthly cost. */
+  sku?: string;
+  network?: string;
+  identity?: string;
+  cost?: string;
 }
 
 export type ArchIcon =
   | 'shield' | 'app' | 'app-idle' | 'database' | 'key' | 'pulse' | 'search'
-  | 'ai' | 'storage' | 'network' | 'identity' | 'user' | 'pipeline' | 'function';
+  | 'ai' | 'storage' | 'network' | 'identity' | 'user' | 'pipeline' | 'function'
+  | 'private-endpoint' | 'firewall' | 'gateway' | 'monitor' | 'vnet';
+
+/** One numbered flow in the reference layout. */
+export interface ArchFlow {
+  from: string;
+  /** Optional component the line passes through, e.g. a private endpoint. */
+  via?: string;
+  to: string;
+  label?: string;
+  text: string;
+}
 
 export interface ArchGroup {
   /** Draws the group as its own dashed box with this label. */
   label?: string;
   /** Line under the group, e.g. "swap after /health passes". */
   note?: string;
+  /** Reference layout: draw this group in the services box beside the VNet. */
+  outside_vnet?: boolean;
   nodes: ArchNode[];
 }
 
@@ -49,6 +67,12 @@ export interface Architecture {
   edge?: ArchNode[];
   zone?: string;
   groups: ArchGroup[];
+  /** Reference layout: resource group label. */
+  resource_group?: string;
+  /** Reference layout: label of the services box (groups with outside_vnet). */
+  services?: string;
+  /** Numbered flows; when present the page draws the reference layout. */
+  flows?: ArchFlow[];
   /** Id of the component shown first; default the first one. */
   selected?: string;
 }

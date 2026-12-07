@@ -30,7 +30,7 @@
       "description": "Optional clickable architecture diagram; replaces the static diagram image on the case study. Top to bottom: entry line, edge components, then the network zone and its groups.",
       "properties": {
         "entry": { "type": "string", "maxLength": 40, "description": "Label on the line into the diagram, e.g. \"Internet · HTTPS\"." },
-        "edge": { "type": "array", "maxItems": 3, "description": "Components outside the network zone, e.g. the WAF.", "items": {
+        "edge": { "type": "array", "maxItems": 4, "description": "Components outside the network zone, e.g. the WAF. In the reference layout they sit in a column to the left of the resource group.", "items": {
               "type": "object",
               "additionalProperties": false,
               "required": ["id", "name", "kind", "what", "why"],
@@ -39,10 +39,14 @@
                 "name": { "type": "string", "minLength": 2, "maxLength": 40 },
                 "detail": { "type": "string", "maxLength": 48, "description": "Short line under the name, e.g. \"OWASP · Prevention · autoscale 1–5\"." },
                 "kind": { "enum": ["edge", "app", "data"], "description": "Legend colour: edge (violet), app (blue), data and ops (teal)." },
-                "icon": { "enum": ["shield", "app", "app-idle", "database", "key", "pulse", "search", "ai", "storage", "network", "identity", "user", "pipeline", "function"] },
+                "icon": { "enum": ["shield", "app", "app-idle", "database", "key", "pulse", "search", "ai", "storage", "network", "identity", "user", "pipeline", "function", "private-endpoint", "firewall", "gateway", "monitor", "vnet"], "description": "Icon. The site uses the official Azure icon public/icons/azure/<icon>.svg when that file exists, otherwise a simple line icon." },
                 "resource": { "type": "string", "maxLength": 48, "description": "Optional Terraform resource type, shown beside the name when selected." },
                 "what": { "type": "string", "minLength": 10, "maxLength": 300, "description": "What it does, shown when the component is selected." },
-                "why": { "type": "string", "minLength": 10, "maxLength": 300, "description": "Why it's here, shown when the component is selected." }
+                "why": { "type": "string", "minLength": 10, "maxLength": 300, "description": "Why it's here, shown when the component is selected." },
+                "sku": { "type": "string", "maxLength": 80, "description": "Optional SKU or tier, shown in the inspector." },
+                "network": { "type": "string", "maxLength": 160, "description": "Optional network path, e.g. \"Private endpoint in snet-pe; public access off\"." },
+                "identity": { "type": "string", "maxLength": 160, "description": "Optional identity and access, e.g. \"Managed identity; Search Index Data Reader\"." },
+                "cost": { "type": "string", "maxLength": 60, "description": "Optional monthly cost line, e.g. \"£62 a month (Infracost)\"." }
               }
             } },
         "zone": { "type": "string", "maxLength": 48, "description": "Label of the network zone, e.g. \"vnet · NSG on every subnet\"." },
@@ -55,7 +59,8 @@
             "additionalProperties": false,
             "required": ["nodes"],
             "properties": {
-              "label": { "type": "string", "maxLength": 48, "description": "Optional: draws the group as its own dashed box with this label." },
+              "label": { "type": "string", "maxLength": 48, "description": "Optional: draws the group as its own dashed box with this label (a subnet in the reference layout)." },
+              "outside_vnet": { "type": "boolean", "description": "Reference layout: true puts this group's components in the services box beside the VNet (e.g. PaaS behind private endpoints)." },
               "note": { "type": "string", "maxLength": 60, "description": "Optional line under the group, e.g. \"⇄ swap after /health passes\"." },
               "nodes": { "type": "array", "minItems": 1, "maxItems": 4, "items": {
                   "type": "object",
@@ -66,12 +71,36 @@
                     "name": { "type": "string", "minLength": 2, "maxLength": 40 },
                     "detail": { "type": "string", "maxLength": 48, "description": "Short line under the name, e.g. \"OWASP · Prevention · autoscale 1–5\"." },
                     "kind": { "enum": ["edge", "app", "data"], "description": "Legend colour: edge (violet), app (blue), data and ops (teal)." },
-                    "icon": { "enum": ["shield", "app", "app-idle", "database", "key", "pulse", "search", "ai", "storage", "network", "identity", "user", "pipeline", "function"] },
+                    "icon": { "enum": ["shield", "app", "app-idle", "database", "key", "pulse", "search", "ai", "storage", "network", "identity", "user", "pipeline", "function", "private-endpoint", "firewall", "gateway", "monitor", "vnet"], "description": "Icon. The site uses the official Azure icon public/icons/azure/<icon>.svg when that file exists, otherwise a simple line icon." },
                     "resource": { "type": "string", "maxLength": 48, "description": "Optional Terraform resource type, shown beside the name when selected." },
                     "what": { "type": "string", "minLength": 10, "maxLength": 300, "description": "What it does, shown when the component is selected." },
-                    "why": { "type": "string", "minLength": 10, "maxLength": 300, "description": "Why it's here, shown when the component is selected." }
+                    "why": { "type": "string", "minLength": 10, "maxLength": 300, "description": "Why it's here, shown when the component is selected." },
+                    "sku": { "type": "string", "maxLength": 80, "description": "Optional SKU or tier, shown in the inspector." },
+                    "network": { "type": "string", "maxLength": 160, "description": "Optional network path, e.g. \"Private endpoint in snet-pe; public access off\"." },
+                    "identity": { "type": "string", "maxLength": 160, "description": "Optional identity and access, e.g. \"Managed identity; Search Index Data Reader\"." },
+                    "cost": { "type": "string", "maxLength": 60, "description": "Optional monthly cost line, e.g. \"£62 a month (Infracost)\"." }
                   }
                 } }
+            }
+          }
+        },
+        "resource_group": { "type": "string", "maxLength": 60, "description": "Reference layout: label of the resource group box, e.g. \"Resource group · rg-ai-assistant-prod\"." },
+        "services": { "type": "string", "maxLength": 60, "description": "Reference layout: label of the box for groups with outside_vnet, e.g. \"PaaS · public network access off\"." },
+        "flows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "description": "Numbered flows. When present the case study draws the reference-style diagram (numbered green markers on the lines, list underneath) with an inspector.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "text"],
+            "properties": {
+              "from": { "type": "string", "pattern": "^[a-z0-9-]{1,24}$", "description": "Component id the flow starts at." },
+              "via": { "type": "string", "pattern": "^[a-z0-9-]{1,24}$", "description": "Optional component id the line passes through, e.g. a private endpoint." },
+              "to": { "type": "string", "pattern": "^[a-z0-9-]{1,24}$", "description": "Component id the flow ends at." },
+              "label": { "type": "string", "maxLength": 32, "description": "Optional short label on the line, e.g. \"HTTPS\"." },
+              "text": { "type": "string", "minLength": 10, "maxLength": 240, "description": "What happens in this step, shown in the numbered list." }
             }
           }
         },
