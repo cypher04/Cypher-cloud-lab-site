@@ -83,17 +83,18 @@ for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
     current = current === f ? null : f;
     fig.classList.toggle('has-flow', current !== null);
     fig.querySelectorAll<HTMLElement | SVGElement>('[data-f]').forEach((el) => el.classList.toggle('is-on', el.dataset.f === current));
-    fig.querySelectorAll<HTMLButtonElement>('.ref-mark').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === current)));
+    fig.querySelectorAll<HTMLButtonElement>('.ref-mark, .flow-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === current)));
   };
+  // Each list entry becomes a native toggle button, kept in step with its marker.
   for (const li of steps) {
-    li.tabIndex = 0;
-    li.addEventListener('click', () => pick(li.dataset.f ?? ''));
-    li.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        pick(li.dataset.f ?? '');
-      }
-    });
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'flow-btn';
+    btn.dataset.f = li.dataset.f;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.append(...li.childNodes);
+    li.append(btn);
+    btn.addEventListener('click', () => pick(li.dataset.f ?? ''));
   }
 
   const byId = new Map(nodes.map((n) => [n.dataset.n, n]));
@@ -113,6 +114,9 @@ for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
     svg.innerHTML =
       '<defs><marker id="ref-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>';
     marks.textContent = '';
+    // Markers that would land on top of one another (e.g. a request and its
+    // reply between the same two components) are nudged apart.
+    const placed: Pt[] = [];
     for (const li of steps) {
       const stops = [li.dataset.from, li.dataset.via, li.dataset.to].filter(Boolean).map(box);
       if (stops.some((s) => !s) || stops.length < 2) continue;
@@ -126,7 +130,11 @@ for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
         if (i === legs.length - 1) p.setAttribute('marker-end', 'url(#ref-ah)');
         g.append(p);
       });
-      const [mx, my] = markerAt(legs.reduce((a, b) => (span(b) > span(a) ? b : a)));
+      let [mx, my] = markerAt(legs.reduce((a, b) => (span(b) > span(a) ? b : a)));
+      for (let tries = 0; tries < 6 && placed.some(([x, y]) => Math.abs(x - mx) < 28 && Math.abs(y - my) < 28); tries++) {
+        my += 30;
+      }
+      placed.push([mx, my]);
       if (li.dataset.label) {
         const t = document.createElementNS(SVG_NS, 'text');
         t.setAttribute('x', String(mx));

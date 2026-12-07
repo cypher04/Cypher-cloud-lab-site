@@ -8,6 +8,7 @@
 // src/scripts/ref-diagram.ts; without JavaScript the numbered list and every
 // component's details are still on the page.
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { ArchIcon, ArchNode, Architecture } from '../lib/portfolio/types.ts';
 import { archNodes, archSelected } from '../lib/site/case-study.ts';
 import { ICONS } from '../lib/site/arch-icons.ts';
@@ -28,7 +29,9 @@ const services = arch.groups.filter((g) => g.outside_vnet);
 const DEFAULT_ICON: Record<ArchNode['kind'], ArchIcon> = { edge: 'shield', app: 'app', data: 'database' };
 const iconOf = (n: ArchNode) => n.icon ?? DEFAULT_ICON[n.kind];
 // Official Azure icons are used when Sam has added them to public/icons/azure/.
-const official = (k: ArchIcon) => existsSync(new URL(`../../public/icons/azure/${k}.svg`, import.meta.url));
+// Resolved from the project root: in a build, import.meta.url points at the
+// bundled chunk, not this file.
+const official = (k: ArchIcon) => existsSync(join(process.cwd(), 'public', 'icons', 'azure', `${k}.svg`));
 const rows = (n: ArchNode) =>
   [
     ['Terraform', n.resource],
