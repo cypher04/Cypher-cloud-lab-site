@@ -44,10 +44,11 @@ function span(pts: Pt[]): number {
   return l;
 }
 
-/** Midpoint of the longest segment: where the marker sits. */
-function markerAt(pts: Pt[]): Pt {
+/** Midpoint of the longest segment: where the marker sits. Also says which way that segment runs. */
+function markerAt(pts: Pt[]): { at: Pt; vertical: boolean; room: number } {
   let best: Pt = pts[0];
   let len = -1;
+  let vertical = true;
   for (let i = 1; i < pts.length; i++) {
     const [x1, y1] = pts[i - 1];
     const [x2, y2] = pts[i];
@@ -55,12 +56,15 @@ function markerAt(pts: Pt[]): Pt {
     if (l > len) {
       len = l;
       best = [(x1 + x2) / 2, (y1 + y2) / 2];
+      vertical = x1 === x2;
     }
   }
-  return best;
+  return { at: best, vertical, room: len / 2 - 18 };
 }
 
+let figIndex = 0;
 for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
+  const figId = ++figIndex;
   const canvas = fig.querySelector<HTMLElement>('.ref-canvas');
   const svg = fig.querySelector<SVGSVGElement>('.ref-lines');
   const marks = fig.querySelector<HTMLElement>('.ref-marks');
@@ -114,9 +118,30 @@ for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
     svg.innerHTML =
       '<defs><marker id="ref-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>';
     marks.textContent = '';
-    // Markers that would land on top of one another (e.g. a request and its
-    // reply between the same two components) are nudged apart.
+    // Lines pass behind text: a mask cuts a gap in every line where it would
+    // cross a component name, its detail line or a zone label.
+    const pad = 3;
+    const rect = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left - c.left, t: r.top - c.top, r: r.right - c.left, b: r.bottom - c.top };
+    };
+    // Measure the text itself, line by line: label elements can be stretched
+    // by the grid, so their own boxes are far bigger than the words in them.
+    const range = document.createRange();
+    const textRects = [...canvas.querySelectorAll('.rnode b, .rnode small, .zl, .ref-note')].flatMap((el) => {
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].map((r) => ({ l: r.left - c.left, t: r.top - c.top, r: r.right - c.left, b: r.bottom - c.top }));
+    }).filter((r) => r.r > r.l && r.b > r.t);
+    const maskId = `ref-mask-${figId}`;
+    svg.innerHTML += `<defs><mask id="${maskId}" maskUnits="userSpaceOnUse" x="0" y="0" width="${c.width}" height="${c.height}"><rect x="0" y="0" width="${c.width}" height="${c.height}" fill="#fff"/>${textRects
+      .map((r) => `<rect x="${r.l - pad}" y="${r.t - pad}" width="${r.r - r.l + 2 * pad}" height="${r.b - r.t + 2 * pad}" rx="3" fill="#000"/>`)
+      .join('')}</mask></defs>`;
+
+    // First pass: lines and markers. Markers that would land on top of one
+    // another (e.g. a request and its reply between the same two components)
+    // are nudged apart.
     const placed: Pt[] = [];
+    const drawn: { li: HTMLLIElement; g: SVGGElement; at: Pt }[] = [];
     for (const li of steps) {
       const stops = [li.dataset.from, li.dataset.via, li.dataset.to].filter(Boolean).map(box);
       if (stops.some((s) => !s) || stops.length < 2) continue;
@@ -124,27 +149,38 @@ for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
       const g = document.createElementNS(SVG_NS, 'g');
       g.setAttribute('class', 'ref-flow');
       g.dataset.f = li.dataset.f;
+      const lines = document.createElementNS(SVG_NS, 'g');
+      lines.setAttribute('mask', `url(#${maskId})`);
       legs.forEach((pts, i) => {
         const p = document.createElementNS(SVG_NS, 'path');
         p.setAttribute('d', 'M' + pts.map((q) => q.join(' ')).join(' L'));
         if (i === legs.length - 1) p.setAttribute('marker-end', 'url(#ref-ah)');
-        g.append(p);
+        lines.append(p);
       });
-      let [mx, my] = markerAt(legs.reduce((a, b) => (span(b) > span(a) ? b : a)));
-      // A placed marker can block at most two 30px steps, so 2 * placed.length + 1 steps always reach a free spot.
-      for (let tries = 0; tries <= 2 * placed.length && placed.some(([x, y]) => Math.abs(x - mx) < 28 && Math.abs(y - my) < 28); tries++) {
-        my += 30;
+      g.append(lines);
+      const m = markerAt(legs.reduce((a, b) => (span(b) > span(a) ? b : a)));
+      // Slide the marker along its line, up to the ends, until it covers no
+      // text and no other marker; markers that would sit on top of one
+      // another (a request and its reply) are nudged apart.
+      const covers = (x: number, y: number) =>
+        placed.some(([px, py]) => Math.abs(px - x) < 28 && Math.abs(py - y) < 28) ||
+        textRects.some((r) => x + 16 > r.l && x - 16 < r.r && y + 16 > r.t && y - 16 < r.b);
+      const offsets = [0];
+      for (let d = 10; d <= Math.max(0, m.room); d += 10) offsets.push(d, -d);
+      const free = offsets.find((d) => (m.vertical ? !covers(m.at[0], m.at[1] + d) : !covers(m.at[0] + d, m.at[1])));
+      let [mx, my] = m.at;
+      if (free !== undefined) {
+        if (m.vertical) my += free;
+        else mx += free;
+      } else {
+        // A placed marker can block at most two 30px steps, so 2 * placed.length + 1 steps always reach a free spot.
+        for (let tries = 0; tries <= 2 * placed.length && placed.some(([x, y]) => Math.abs(x - mx) < 28 && Math.abs(y - my) < 28); tries++) {
+          my += 30;
+        }
       }
       placed.push([mx, my]);
-      if (li.dataset.label) {
-        const t = document.createElementNS(SVG_NS, 'text');
-        t.setAttribute('x', String(mx));
-        t.setAttribute('y', String(my - 20));
-        t.setAttribute('text-anchor', 'middle');
-        t.textContent = li.dataset.label;
-        g.append(t);
-      }
       svg.append(g);
+      drawn.push({ li, g, at: [mx, my] });
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ref-mark';
@@ -156,6 +192,80 @@ for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
       b.style.top = `${my}px`;
       b.addEventListener('click', () => pick(li.dataset.f ?? ''));
       marks.append(b);
+    }
+
+    // Second pass: line labels go beside their marker, on the first side that
+    // touches no component, zone label, marker or earlier label.
+    const blocked = [
+      ...[...canvas.querySelectorAll('.rni')].map(rect),
+      ...textRects,
+      ...placed.map(([x, y]) => ({ l: x - 17, t: y - 17, r: x + 17, b: y + 17 })),
+      // Zone and component borders, so a label never sits across a box edge
+      // (a component shows its border when it is selected).
+      ...[...canvas.querySelectorAll('.ref-rg, .ref-vnet, .ref-sub, .ref-svc, .rnode')].flatMap((el) => {
+        const z = rect(el);
+        return [
+          { l: z.l - 1, t: z.t, r: z.l + 2, b: z.b },
+          { l: z.r - 2, t: z.t, r: z.r + 1, b: z.b },
+          { l: z.l, t: z.t - 1, r: z.r, b: z.t + 2 },
+          { l: z.l, t: z.b - 2, r: z.r, b: z.b + 1 },
+        ];
+      }),
+      // The lines themselves, so a label never sits across one.
+      ...[...svg.querySelectorAll<SVGPathElement>('.ref-flow path')].flatMap((p) => {
+        const pts = (p.getAttribute('d') ?? '').replace(/^M/, '').split(' L').map((q) => q.split(' ').map(Number));
+        return pts.slice(1).map((q, i) => {
+          const [x1, y1] = pts[i];
+          const [x2, y2] = q;
+          return { l: Math.min(x1, x2) - 1, t: Math.min(y1, y2) - 1, r: Math.max(x1, x2) + 1, b: Math.max(y1, y2) + 1 };
+        });
+      }),
+    ];
+    const hits = (a: { l: number; t: number; r: number; b: number }) =>
+      a.l < 0 || a.t < -16 || a.r > c.width || a.b > c.height + 16 || blocked.some((o) => a.l < o.r && a.r > o.l && a.t < o.b && a.b > o.t);
+    for (const { li, g, at } of drawn) {
+      const label = li.dataset.label;
+      if (!label) continue;
+      const t = document.createElementNS(SVG_NS, 'text');
+      t.textContent = label;
+      g.append(t);
+      const w = t.getComputedTextLength() || label.length * 6.6;
+      const h = 13;
+      const [mx, my] = at;
+      const spots: [number, number, 'start' | 'middle' | 'end'][] = [
+        [mx + 20, my + 4, 'start'],
+        [mx - 20, my + 4, 'end'],
+        [mx, my - 22, 'middle'],
+        [mx, my + 30, 'middle'],
+        [mx - 20, my - 12, 'end'],
+        [mx - 20, my + 20, 'end'],
+        [mx + 20, my - 12, 'start'],
+        [mx + 20, my + 20, 'start'],
+        [mx - 6, my - 22, 'end'],
+        [mx + 6, my - 22, 'start'],
+        [mx - 6, my + 30, 'end'],
+        [mx + 6, my + 30, 'start'],
+        [mx - 12, my + 46, 'end'],
+        [mx - 12, my - 34, 'end'],
+        [mx + 12, my + 46, 'start'],
+        [mx + 12, my - 34, 'start'],
+        [mx - 12, my + 60, 'end'],
+        [mx - 12, my - 48, 'end'],
+      ];
+      const box = ([x, y, a]: (typeof spots)[number]) => {
+        const l = a === 'start' ? x : a === 'end' ? x - w : x - w / 2;
+        return { l: l - 2, t: y - h + 2, r: l + w + 2, b: y + 4 };
+      };
+      // No free side: take the one that covers the least.
+      const overlap = (a: { l: number; t: number; r: number; b: number }) =>
+        (a.l < 0 || a.r > c.width ? 1e6 : 0) +
+        blocked.reduce((sum, o) => sum + Math.max(0, Math.min(a.r, o.r) - Math.max(a.l, o.l)) * Math.max(0, Math.min(a.b, o.b) - Math.max(a.t, o.t)), 0);
+      const spot =
+        spots.find((s) => !hits(box(s))) ?? spots.reduce((a, b) => (overlap(box(b)) < overlap(box(a)) ? b : a));
+      t.setAttribute('x', String(spot[0]));
+      t.setAttribute('y', String(spot[1]));
+      t.setAttribute('text-anchor', spot[2]);
+      blocked.push(box(spot));
     }
     if (current) {
       const f = current;

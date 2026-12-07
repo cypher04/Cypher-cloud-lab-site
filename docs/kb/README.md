@@ -28,6 +28,7 @@ Where Sam and Nia record what they learn building this site, so the same problem
 
 ### Issues
 - [2026-11-28 Generated file nearly committed on another branch](issues/2026-11-28-generated-file-committed.md) · `git`
+- [2026-12-07 Architecture diagram lines and labels ran through component names](issues/2026-12-07-diagram-labels-collide.md) · `a11y`
 - [2026-11-28 Portfolio pipeline cache and validation gaps](issues/2026-11-28-pipeline-cache-validation-gaps.md) · `pipeline`, `ci`
 - [2026-11-28 PR tool added an attribution footer to PR bodies](issues/2026-11-28-pr-tool-attribution-footer.md) · `git`, `ci`
 - [2026-12-02 Card chips and filters drifted from the approved mockup](issues/2026-12-02-cards-drifted-from-mockup.md) · `a11y`, `pipeline`
