@@ -262,7 +262,7 @@ const nextHref = next ? `${base}/projects/${next.slug}/` : `${base}/projects/`;
           }
 
           {
-            typeof project.cost_monthly_gbp === 'number' && (
+            hasCost && (
               <section class="cs-sec reveal" id="cost" aria-labelledby="h-cost">
                 <h2 id="h-cost"><span class="num">{num('cost')}</span>Cost</h2>
                 <div class="cost-card">

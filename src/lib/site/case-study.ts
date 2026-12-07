@@ -21,7 +21,7 @@ export function caseStudySections(project: Pick<PortfolioProject, 'cost_monthly_
     { id: 'decisions', title: 'Key decisions', show: true },
     { id: 'scale', title: 'Scalability', show: true },
     { id: 'review', title: 'Review results', show: Boolean(project.checks?.length) },
-    { id: 'cost', title: 'Cost', show: typeof project.cost_monthly_gbp === 'number' },
+    { id: 'cost', title: 'Cost', show: typeof project.cost_monthly_gbp === 'number' && project.cost_monthly_gbp > 0 },
   ];
   return all.filter((s) => s.show).map((s, i) => ({ id: s.id, title: s.title, num: String(i + 1).padStart(2, '0') }));
 }
