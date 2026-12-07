@@ -51,6 +51,9 @@ jobs:
           # Optional: skipped projects are logged as Issues in the RAID log.
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_RAID_DATA_SOURCE_ID: ${{ vars.NOTION_RAID_DATA_SOURCE_ID }}
+          # GoatCounter site code (public; it shows in the page source anyway).
+          # A repo variable GOATCOUNTER_CODE overrides it. Remove the default to turn analytics off.
+          PUBLIC_GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE || 'cypherlabs' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
