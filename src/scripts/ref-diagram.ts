@@ -131,7 +131,8 @@ for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
         g.append(p);
       });
       let [mx, my] = markerAt(legs.reduce((a, b) => (span(b) > span(a) ? b : a)));
-      for (let tries = 0; tries < 6 && placed.some(([x, y]) => Math.abs(x - mx) < 28 && Math.abs(y - my) < 28); tries++) {
+      // A placed marker can block at most two 30px steps, so 2 * placed.length + 1 steps always reach a free spot.
+      for (let tries = 0; tries <= 2 * placed.length && placed.some(([x, y]) => Math.abs(x - mx) < 28 && Math.abs(y - my) < 28); tries++) {
         my += 30;
       }
       placed.push([mx, my]);

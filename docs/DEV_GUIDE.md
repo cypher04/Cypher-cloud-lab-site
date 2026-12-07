@@ -43,6 +43,7 @@ Changes with **nothing visible** (CI, data pipeline, schema, dependencies) skip 
 
 **Content rules (mockups and build):**
 - Real content only, from the Master CV and each project's `portfolio.json`. No lorem ipsum.
+- **Repo first (standing rule, Decision 42fa417874ae81f7b549d2a547b378ca).** Before creating any portfolio document or data (portfolio.json, case-study markdown, write-ups), study the whole project repo: Terraform, pipelines, README, docs and diagrams. Only what is in the repo goes in. Leave missing values blank and list them for Abiodun; never assume a value. Numbers the repo can't hold (such as costs or test results from a real run) come only from Abiodun's own runs, with the source named.
 - The site is all about Abiodun. Never mention a team, agents or colleagues.
 - Project clients are labelled **Scenario brief**, never presented as real client work.
 - No footer note (or any other note) about an AI team, agents or fictional clients. The "Scenario brief" label on case studies is enough.
@@ -96,7 +97,7 @@ Use the PR template. Every PR includes the Task ID, a link to the approved mocku
 - [ ] Uses tokens only; premium-feel checklist passed
 - [ ] WCAG 2.2 AA: keyboard, screen reader, contrast, 24×24 px targets, reduced motion
 - [ ] CI green: build, Lighthouse budgets, axe, links, visual regression
-- [ ] Real content only; nothing about the team; scenarios labelled
+- [ ] Real content only, backed by the project repo; nothing about the team; scenarios labelled
 - [ ] No new dependency without a Decision log entry
 - [ ] Peer-reviewed; Abiodun merged
 - [ ] Live site checked after deploy
