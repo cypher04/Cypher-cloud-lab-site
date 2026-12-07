@@ -132,3 +132,25 @@ test('Review results section appears only with checks; headroom only under budge
   assert.equal(budgetHeadroom({ cost_monthly_gbp: 700, budget_monthly_gbp: 550 }), null);
   assert.equal(budgetHeadroom({ cost_monthly_gbp: 341 }), null);
 });
+
+test('reference layout fields validate: flows, inspector rows, services box', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const file = validFile() as Record<string, any>;
+  file.architecture = {
+    resource_group: 'Resource group · rg-demo',
+    services: 'PaaS · public network access off',
+    edge: [{ ...node('users', 'edge'), icon: 'user' }],
+    groups: [
+      { label: 'snet-app', nodes: [{ ...node('web'), sku: 'P1v3', network: 'VNet integration', identity: 'Managed identity', cost: '£40 a month' }] },
+      { label: 'snet-pe', nodes: [{ ...node('pe-search', 'data'), icon: 'private-endpoint' }] },
+      { outside_vnet: true, nodes: [{ ...node('search', 'data'), icon: 'search' }] },
+    ],
+    flows: [
+      { from: 'users', to: 'web', label: 'HTTPS', text: 'A user asks a question over HTTPS.' },
+      { from: 'web', via: 'pe-search', to: 'search', text: 'It searches the index through its private endpoint.' },
+    ],
+  };
+  assert.deepEqual(validate(schema, file), []);
+  assert.notDeepEqual(validate(schema, { ...file, architecture: { ...file.architecture, flows: [{ from: 'web', to: 'search' }] } }), []);
+  assert.notDeepEqual(validate(schema, { ...file, architecture: { ...file.architecture, flows: [] } }), []);
+});

@@ -187,3 +187,20 @@ test('a diagram with a repeated component id is dropped, the project stays', asy
   assert.ok(a.diagramFile, 'the static diagram still shows');
   assert.deepEqual(b.architecture?.groups[0].nodes.map((n) => n.id), ['web', 'db']);
 });
+
+test('flows that name a missing component are dropped; the diagram stays', async () => {
+  const n = (id: string) => ({ id, name: `Node ${id}`, kind: 'app', what: 'Does the thing it does.', why: 'Because it has to be there.' });
+  const architecture = { groups: [{ nodes: [n('web'), n('search')] }], flows: [{ from: 'web', to: 'nowhere', text: 'This flow points at nothing.' }] };
+  const good = { groups: [{ nodes: [n('web'), n('search')] }], flows: [{ from: 'web', to: 'search', text: 'It searches the index.' }] };
+  const source = fakeSource([repo('a-bad'), repo('b-good')], {
+    'cypher04/a-bad:portfolio.json': json({ ...validFile(), slug: 'a-bad', architecture }),
+    'cypher04/a-bad:docs/architecture.svg': SVG,
+    'cypher04/b-good:portfolio.json': json({ ...validFile(), slug: 'b-good', architecture: good }),
+    'cypher04/b-good:docs/architecture.svg': SVG,
+  });
+  const { data } = await pullPortfolio({ owner: 'cypher04', source, schema, now });
+  const [a, b] = data.projects;
+  assert.ok(a.architecture);
+  assert.equal(a.architecture.flows, undefined);
+  assert.equal(b.architecture?.flows?.length, 1);
+});

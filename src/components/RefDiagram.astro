@@ -1,0 +1,147 @@
+---
+// Reference-style architecture diagram with an inspector (option D + A,
+// chosen by Abiodun 7 Dec 02:06). Drawn when portfolio.json `architecture`
+// has `flows`: components sit in their resource group, VNet, subnets and
+// services box; numbered green markers on the lines match a numbered list.
+// Selecting a component shows its Terraform resource, SKU, network, identity
+// and cost in the inspector. Lines and markers are drawn by
+// src/scripts/ref-diagram.ts; without JavaScript the numbered list and every
+// component's details are still on the page.
+import { existsSync } from 'node:fs';
+import type { ArchIcon, ArchNode, Architecture } from '../lib/portfolio/types.ts';
+import { archNodes, archSelected } from '../lib/site/case-study.ts';
+import { ICONS } from '../lib/site/arch-icons.ts';
+
+interface Props {
+  arch: Architecture;
+  name: string;
+}
+
+const { arch, name } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const selected = archSelected(arch);
+const all = archNodes(arch);
+const flows = arch.flows ?? [];
+const inVnet = arch.groups.filter((g) => !g.outside_vnet);
+const services = arch.groups.filter((g) => g.outside_vnet);
+
+const DEFAULT_ICON: Record<ArchNode['kind'], ArchIcon> = { edge: 'shield', app: 'app', data: 'database' };
+const iconOf = (n: ArchNode) => n.icon ?? DEFAULT_ICON[n.kind];
+// Official Azure icons are used when Sam has added them to public/icons/azure/.
+const official = (k: ArchIcon) => existsSync(new URL(`../../public/icons/azure/${k}.svg`, import.meta.url));
+const rows = (n: ArchNode) =>
+  [
+    ['Terraform', n.resource],
+    ['SKU', n.sku],
+    ['Network', n.network],
+    ['Identity', n.identity],
+    ['Cost', n.cost],
+  ].filter((r): r is [string, string] => Boolean(r[1]));
+---
+
+<figure class="diagram refd" data-ref>
+  <div class="diagram-bar">
+    <span class="legend">
+      <span><i class="lg-vnet" />VNet and subnets</span>
+      {services.length > 0 && <span><i class="lg-svc" />Services behind private endpoints</span>}
+      <span><i class="lg-num" />Numbered flow</span>
+    </span>
+    <span class="bar-note">Select a component or a number</span>
+  </div>
+  <div class="ref-wrap">
+    <div class="diagram-stage ref-stage">
+      <div class="ref-canvas" role="group" aria-label={`Architecture of ${name}`}>
+        <svg class="ref-lines" aria-hidden="true" focusable="false"></svg>
+        {
+          (arch.edge ?? []).length > 0 && (
+            <div class="ref-out">
+              {(arch.edge ?? []).map((n) => (
+                <button class={`rnode k-${n.kind}`} type="button" data-n={n.id} aria-pressed={String(n.id === selected)} aria-controls={`ref-${n.id}`}>
+                  <span class="rni">
+                    {official(iconOf(n)) ? <img src={`${base}/icons/azure/${iconOf(n)}.svg`} alt="" width="44" height="44" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[iconOf(n)]} />}
+                  </span>
+                  <b>{n.name}</b>
+                  {n.detail && <small>{n.detail}</small>}
+                </button>
+              ))}
+            </div>
+          )
+        }
+        <div class="ref-rg">
+          {arch.resource_group && <span class="zl">{arch.resource_group}</span>}
+          <div class="ref-inner">
+            <div class="ref-vnet">
+              <span class="zl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.vnet} />{arch.zone ?? 'VNet'}</span>
+              <div class="ref-subnets">
+                {inVnet.map((g) => (
+                  <div class="ref-sub">
+                    {g.label && <span class="zl">{g.label}</span>}
+                    {g.nodes.map((n) => (
+                      <button class={`rnode k-${n.kind}`} type="button" data-n={n.id} aria-pressed={String(n.id === selected)} aria-controls={`ref-${n.id}`}>
+                        <span class="rni">
+                          {official(iconOf(n)) ? <img src={`${base}/icons/azure/${iconOf(n)}.svg`} alt="" width="44" height="44" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[iconOf(n)]} />}
+                        </span>
+                        <b>{n.name}</b>
+                        {n.detail && <small>{n.detail}</small>}
+                      </button>
+                    ))}
+                    {g.note && <span class="ref-note">{g.note}</span>}
+                  </div>
+                ))}
+              </div>
+            </div>
+            {
+              services.length > 0 && (
+                <div class="ref-svc">
+                  {arch.services && <span class="zl">{arch.services}</span>}
+                  {services.flatMap((g) => g.nodes).map((n) => (
+                    <button class={`rnode k-${n.kind}`} type="button" data-n={n.id} aria-pressed={String(n.id === selected)} aria-controls={`ref-${n.id}`}>
+                      <span class="rni">
+                        {official(iconOf(n)) ? <img src={`${base}/icons/azure/${iconOf(n)}.svg`} alt="" width="44" height="44" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[iconOf(n)]} />}
+                      </span>
+                      <b>{n.name}</b>
+                      {n.detail && <small>{n.detail}</small>}
+                    </button>
+                  ))}
+                </div>
+              )
+            }
+          </div>
+        </div>
+        <div class="ref-marks"></div>
+      </div>
+    </div>
+    <div class="inspector" aria-live="polite">
+      {all.map((n) => (
+        <section class={`insp-item${n.id === selected ? ' is-on' : ''}`} id={`ref-${n.id}`} data-for={n.id} aria-label={n.name}>
+          <h3>{n.name}</h3>
+          <p>{n.what}</p>
+          {rows(n).length > 0 && (
+            <dl class="insp-dl">
+              {rows(n).map(([k, v]) => (
+                <div>
+                  <dt>{k}</dt>
+                  <dd>{k === 'Terraform' ? <code>{v}</code> : v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p class="why"><b>Why it's here:</b> {n.why}</p>
+        </section>
+      ))}
+    </div>
+  </div>
+  <ol class="flows" role="list">
+    {flows.map((f, i) => (
+      <li data-f={String(i + 1)} data-from={f.from} data-via={f.via} data-to={f.to} data-label={f.label}>
+        <span class="fnum" aria-hidden="true">{i + 1}</span>
+        <p><span class="visually-hidden">Step {i + 1}: </span>{f.text}</p>
+      </li>
+    ))}
+  </ol>
+</figure>
+<p class="hint">On a phone, scroll the diagram sideways. Every control also works with a keyboard.</p>
+
+<script>
+  import '../scripts/ref-diagram.ts';
+</script>

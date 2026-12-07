@@ -5,6 +5,7 @@
 import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
 import ArchDiagram from '../../components/ArchDiagram.astro';
+import RefDiagram from '../../components/RefDiagram.astro';
 import BackLink from '../../components/BackLink.astro';
 import { projects } from '../../data/portfolio.ts';
 import type { PortfolioProject } from '../../data/portfolio.ts';
@@ -183,7 +184,7 @@ const nextHref = next ? `${base}/projects/${next.slug}/` : `${base}/projects/`;
             {project.architecture ? (
               <>
                 <p>Select any component to see what it does and why it's there.</p>
-                <ArchDiagram arch={project.architecture} name={project.name} />
+                {project.architecture.flows?.length ? <RefDiagram arch={project.architecture} name={project.name} /> : <ArchDiagram arch={project.architecture} name={project.name} />}
               </>
             ) : project.diagramFile ? (
             <figure class="diagram">

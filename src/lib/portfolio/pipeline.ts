@@ -101,6 +101,13 @@ export async function pullPortfolio({ owner, source, schema, now = new Date() }:
     if (file.architecture) {
       const ids = [...(file.architecture.edge ?? []), ...file.architecture.groups.flatMap((g) => g.nodes)].map((n) => n.id);
       if (new Set(ids).size !== ids.length) delete project.architecture;
+      // A flow that names a component that isn't there can't be drawn: drop
+      // the flows (the diagram falls back to the plain clickable layout).
+      else if (file.architecture.flows) {
+        const known = new Set(ids);
+        const ok = file.architecture.flows.every((f) => known.has(f.from) && known.has(f.to) && (f.via === undefined || known.has(f.via)));
+        if (!ok) project.architecture = { ...file.architecture, flows: undefined };
+      }
     }
 
     // Optional monitoring screenshot. Unlike the diagram, a bad or missing
