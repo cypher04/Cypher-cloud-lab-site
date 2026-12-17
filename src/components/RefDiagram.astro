@@ -4,13 +4,15 @@
 // has `flows`: components sit in their resource group, VNet, subnets and
 // services box; numbered green markers on the lines match a numbered list.
 // Selecting a component shows its Terraform resource, SKU, network, identity
-// and cost in the inspector. Lines and markers are drawn by
+// and cost in the inspector, and opens a small pop-up beside it (CCL-TASK-63,
+// approved 17 Dec) with its role: where it sits, what it does, the numbered
+// steps it takes part in and why it's here. Lines, markers and the pop-up are drawn by
 // src/scripts/ref-diagram.ts; without JavaScript the numbered list and every
 // component's details are still on the page.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ArchIcon, ArchNode, Architecture } from '../lib/portfolio/types.ts';
-import { archNodes, archSelected } from '../lib/site/case-study.ts';
+import { archNodes, archSelected, nodeSteps, nodeZone } from '../lib/site/case-study.ts';
 import { ICONS } from '../lib/site/arch-icons.ts';
 
 interface Props {
@@ -114,11 +116,43 @@ const rows = (n: ArchNode) =>
         <div class="ref-marks"></div>
       </div>
     </div>
+    <div class="cpop" role="region" aria-live="polite" hidden></div>
+    {all.map((n) => (
+      <template data-pop={n.id}>
+        <div class="cpop-head">
+          <div>
+            {nodeZone(arch, n.id) && <div class="cpop-zone">{nodeZone(arch, n.id)}</div>}
+            <h4>{n.name}</h4>
+          </div>
+          <button type="button" class="cpop-x" aria-label={`Close ${n.name}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p>{n.what}</p>
+        {nodeSteps(arch, n.id).length > 0 && (
+          <>
+            <div class="cpop-label">In the flow</div>
+            <ul class="cpop-steps" role="list">
+              {nodeSteps(arch, n.id).map((s) => (
+                <li>
+                  <button type="button" class="cpop-step" data-f={String(s.n)} aria-pressed="false">
+                    <i aria-hidden="true">{s.n}</i>
+                    <span><span class="visually-hidden">Step {s.n}: </span>{s.dir} <b>{s.other}</b></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p class="cpop-why"><b>Why it's here:</b> {n.why}</p>
+        <a class="cpop-more" href={`#ref-${n.id}`}>Terraform, SKU and network<span aria-hidden="true"> ↓</span></a>
+      </template>
+    ))}
     <div class="inspector" aria-live="polite">
       {all.map((n) => (
         <section class={`insp-item${n.id === selected ? ' is-on' : ''}`} id={`ref-${n.id}`} data-for={n.id} aria-label={n.name}>
-          <h3>{n.name}</h3>
-          <p>{n.what}</p>
+          <h3><span class="insp-pre">Build details · </span>{n.name}</h3>
+          <p class="insp-what">{n.what}</p>
           {rows(n).length > 0 && (
             <dl class="insp-dl">
               {rows(n).map(([k, v]) => (

@@ -87,8 +87,75 @@ for (const fig of document.querySelectorAll<HTMLElement>('[data-ref]')) {
     current = current === f ? null : f;
     fig.classList.toggle('has-flow', current !== null);
     fig.querySelectorAll<HTMLElement | SVGElement>('[data-f]').forEach((el) => el.classList.toggle('is-on', el.dataset.f === current));
-    fig.querySelectorAll<HTMLButtonElement>('.ref-mark, .flow-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === current)));
+    fig.querySelectorAll<HTMLButtonElement>('.ref-mark, .flow-btn, .cpop-step').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === current)));
   };
+
+  // Component pop-up (CCL-TASK-63): selecting a component opens a small box
+  // beside it with its role (a sheet from the bottom on phones). Not a modal:
+  // focus stays on the component; Esc, the close button or a click elsewhere
+  // closes it. The inspector keeps the build details.
+  const wrap = fig.querySelector<HTMLElement>('.ref-wrap');
+  const stage = fig.querySelector<HTMLElement>('.ref-stage');
+  const pop = fig.querySelector<HTMLElement>('.cpop');
+  // The pop-up announces the component, so the inspector stops announcing too.
+  fig.querySelector('.inspector')?.removeAttribute('aria-live');
+  let openFor: HTMLButtonElement | null = null;
+  const phone = () => !matchMedia('(min-width: 720px)').matches;
+  const close = (refocus = false) => {
+    if (!pop || !openFor) return;
+    pop.classList.remove('is-open');
+    pop.hidden = true;
+    if (refocus) openFor.focus();
+    openFor = null;
+  };
+  const place = (btn: HTMLButtonElement) => {
+    if (!pop || !wrap || !stage) return;
+    if (phone()) {
+      pop.dataset.side = 'sheet';
+      pop.style.left = pop.style.top = '';
+      return;
+    }
+    const w = wrap.getBoundingClientRect();
+    const b = btn.getBoundingClientRect();
+    const gap = 14;
+    const pw = pop.offsetWidth;
+    const ph = pop.offsetHeight;
+    const right = b.right - w.left + gap;
+    const side = right + pw <= w.width - 8 ? 'right' : 'left';
+    pop.dataset.side = side;
+    pop.style.left = `${side === 'right' ? right : Math.max(8, b.left - w.left - gap - pw)}px`;
+    const top = Math.max(8, Math.min(b.top - w.top - 8, stage.offsetHeight - ph - 8));
+    pop.style.top = `${top}px`;
+    pop.style.setProperty('--tip-y', `${Math.max(14, Math.min(b.top - w.top + 24 - top, ph - 20))}px`);
+  };
+  const open = (btn: HTMLButtonElement) => {
+    const tpl = fig.querySelector<HTMLTemplateElement>(`template[data-pop="${btn.dataset.n}"]`);
+    if (!pop || !tpl) return;
+    pop.replaceChildren(tpl.content.cloneNode(true));
+    pop.setAttribute('aria-label', btn.querySelector('b')?.textContent ?? '');
+    for (const s of pop.querySelectorAll<HTMLButtonElement>('.cpop-step')) {
+      s.setAttribute('aria-pressed', String(s.dataset.f === current));
+      s.addEventListener('click', () => pick(s.dataset.f ?? ''));
+    }
+    pop.querySelector('.cpop-x')?.addEventListener('click', () => close(true));
+    openFor = btn;
+    pop.classList.remove('is-open');
+    pop.hidden = false;
+    place(btn);
+    requestAnimationFrame(() => pop.classList.add('is-open'));
+  };
+  if (pop) {
+    for (const n of nodes) n.addEventListener('click', () => (openFor === n ? close() : open(n)));
+    fig.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && openFor) close(true);
+    });
+    document.addEventListener('pointerdown', (e) => {
+      const t = e.target as Element;
+      if (openFor && !pop.contains(t) && !t.closest('.rnode, .ref-mark, .flow-btn')) close();
+    });
+    addEventListener('resize', () => openFor && place(openFor));
+    stage?.addEventListener('scroll', () => openFor && place(openFor), { passive: true });
+  }
   // Each list entry becomes a native toggle button, kept in step with its marker.
   for (const li of steps) {
     const btn = document.createElement('button');
