@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { archNodes, archSelected, budgetHeadroom, budgetPercent, budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../src/lib/site/case-study.ts';
+import { archNodes, archSelected, nodeSteps, nodeZone, budgetHeadroom, budgetPercent, budgetShare, caseStudySections, codeLink, diagramDescription, formatGbp, formatUpdated, nextProject } from '../src/lib/site/case-study.ts';
 import { validate } from '../src/lib/portfolio/validate.ts';
 import { schema, validFile } from './helpers.ts';
 
@@ -158,4 +158,29 @@ test('reference layout fields validate: flows, inspector rows, services box', ()
 test('cost section is hidden when no cost figure is set (0)', () => {
   const ids = caseStudySections({ cost_monthly_gbp: 0 }).map((s) => s.id);
   assert.ok(!ids.includes('cost'));
+});
+
+test('component pop-up: steps from the component point of view, zone from its box (CCL-TASK-63)', () => {
+  const arch = {
+    edge: [node('users', 'edge')],
+    zone: 'vnet-demo',
+    services: 'Outside the VNet',
+    groups: [
+      { label: 'app-subnet', nodes: [node('web'), node('pe')] },
+      { outside_vnet: true, nodes: [node('sql', 'data')] },
+    ],
+    flows: [
+      { from: 'users', to: 'web', text: 'a' },
+      { from: 'web', via: 'pe', to: 'sql', text: 'b' },
+    ],
+  };
+  assert.deepEqual(nodeSteps(arch, 'web'), [
+    { n: 1, dir: 'From', other: 'Node users' },
+    { n: 2, dir: 'To', other: 'Node sql' },
+  ]);
+  assert.deepEqual(nodeSteps(arch, 'pe'), [{ n: 2, dir: 'Through', other: 'Node web to Node sql' }]);
+  assert.deepEqual(nodeSteps({ groups: arch.groups }, 'web'), []);
+  assert.equal(nodeZone(arch, 'web'), 'vnet-demo · app-subnet');
+  assert.equal(nodeZone(arch, 'sql'), 'Outside the VNet');
+  assert.equal(nodeZone(arch, 'users'), undefined);
 });

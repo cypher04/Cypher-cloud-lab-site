@@ -100,6 +100,38 @@ export function archSelected(arch: Architecture): string | undefined {
   return nodes.find((n) => n.id === arch.selected)?.id ?? nodes[0]?.id;
 }
 
+/** One numbered flow step as the component pop-up shows it (CCL-TASK-63). */
+export interface NodeStep {
+  /** Step number, 1-based, matching the numbered list and the marker. */
+  n: number;
+  /** "From", "To" or "Through". */
+  dir: 'From' | 'To' | 'Through';
+  /** Name of the component at the other end ("A to B" when passing through). */
+  other: string;
+}
+
+/** The numbered flows a component takes part in, from its point of view. */
+export function nodeSteps(arch: Architecture, id: string): NodeStep[] {
+  const name = new Map(archNodes(arch).map((n) => [n.id, n.name]));
+  const label = (x: string) => name.get(x) ?? x;
+  const out: NodeStep[] = [];
+  (arch.flows ?? []).forEach((f, i) => {
+    if (f.from === id) out.push({ n: i + 1, dir: 'To', other: label(f.to) });
+    else if (f.to === id) out.push({ n: i + 1, dir: 'From', other: label(f.from) });
+    else if (f.via === id) out.push({ n: i + 1, dir: 'Through', other: `${label(f.from)} to ${label(f.to)}` });
+  });
+  return out;
+}
+
+/** Where a component sits on the diagram: its subnet, the services box, or nothing for edge components. */
+export function nodeZone(arch: Architecture, id: string): string | undefined {
+  const group = arch.groups.find((g) => g.nodes.some((n) => n.id === id));
+  if (!group) return undefined;
+  if (group.outside_vnet) return arch.services;
+  const vnet = arch.zone ?? 'VNet';
+  return group.label ? `${vnet} · ${group.label}` : vnet;
+}
+
 /** Budget left over a month, in pounds; null without both numbers or when over budget. */
 export function budgetHeadroom(
   project: Pick<PortfolioProject, 'cost_monthly_gbp' | 'budget_monthly_gbp'>,
